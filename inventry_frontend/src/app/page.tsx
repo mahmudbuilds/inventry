@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LandingPage } from "@/components/landing/landing-page";
 import { fetchWithAuth } from "@/lib/api";
@@ -6,15 +7,26 @@ export const dynamic = "force-dynamic";
 
 async function getAuthUser() {
   try {
+    const cookieStore = await cookies();
+    const hasAuthCookie =
+      Boolean(cookieStore.get("access_token")?.value) ||
+      Boolean(cookieStore.get("refresh_token")?.value);
+
+    // Avoid blocking SSR on a cold-starting backend for unauthenticated visitors
+    if (!hasAuthCookie) {
+      return null;
+    }
+
     const res = await fetchWithAuth("/api/auth/me", {
       credentials: "include",
       cache: "no-store",
+      signal: AbortSignal.timeout(3000),
     });
     if (res.ok) {
       return await res.json();
     }
   } catch {
-    // Unauthenticated or backend unavailable
+    // Unauthenticated, timed out, or backend cold-starting
   }
   return null;
 }

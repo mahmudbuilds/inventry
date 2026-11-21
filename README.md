@@ -64,7 +64,7 @@ Inventry enforces **strict multi-tenancy** at the database query level, ensuring
 
 ### 🔄 Atomic Stock Movements & Ledger
 - **Inbound & Outbound Tracking:** Record restocks, purchases, sales, and dispatches.
-- **Concurrency & Race Condition Protection:** Utilizes database row locking (`select_for_update`) and `@transaction.atomic` blocks to prevent stock discrepancies.
+- **Concurrency & Race Condition Protection:** Utilizes PostgreSQL row-level locking (`SELECT FOR UPDATE` via Django's `select_for_update()`) inside `@transaction.atomic` blocks to prevent stock discrepancies.
 - **Negative Stock Prevention:** Outbound movements validate existing stock levels before deducting inventory.
 - **Audit Ledger:** Every movement records the timestamp, user (`performed_by`), quantity, movement type, and optional audit notes.
 

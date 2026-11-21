@@ -38,6 +38,7 @@ export async function fetchWithAuth(
     ...options,
     headers: requestHeaders,
     credentials: "include",
+    signal: options.signal ?? AbortSignal.timeout(8000),
   });
 
   // Return immediately if request succeeded, already retried, no refresh token available,
@@ -62,6 +63,7 @@ export async function fetchWithAuth(
       },
       body: JSON.stringify({ refresh: refreshToken }),
       credentials: "include",
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!refreshResponse.ok) return response;
