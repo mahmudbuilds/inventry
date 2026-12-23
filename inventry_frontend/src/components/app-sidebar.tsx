@@ -30,6 +30,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 const data = {
@@ -41,14 +42,14 @@ const data = {
     },
   ],
   manage: [
-    { name: "Categories", url: "/categories", icon: <TagsIcon /> },
-    { name: "Suppliers", url: "/suppliers", icon: <TruckIcon /> },
     { name: "Products", url: "/products", icon: <BoxesIcon /> },
     { name: "Movements", url: "/movements", icon: <ArrowLeftRightIcon /> },
+    { name: "Categories", url: "/categories", icon: <TagsIcon /> },
+    { name: "Suppliers", url: "/suppliers", icon: <TruckIcon /> },
   ],
   analytics: [
     {
-      name: "Low Stock Analytics",
+      name: "Low Stock Alerts",
       url: "/analytics/low-stock",
       icon: <TriangleAlertIcon />,
     },
@@ -76,22 +77,39 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
   const isAdmin = user?.role === "Admin";
+
+  const handleNavClick = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="border-b border-sidebar-border/80 pb-3 pt-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="data-[slot=sidebar-menu-button]:p-1.5 py-5!"
-              render={<Link href="/dashboard" />}
+              className="data-[slot=sidebar-menu-button]:p-1.5 h-auto py-2! rounded-xl hover:bg-sidebar-accent/70"
+              render={<Link href="/dashboard" onClick={handleNavClick} />}
             >
-              <Image src={logo} alt="Inventry Logo" height={26} width={26} />
-              <div className="flex flex-col">
-                <span className="text-base font-semibold">Inventry</span>
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white border border-border shadow-2xs p-1.5">
+                <Image
+                  src={logo}
+                  alt="Inventry Logo"
+                  height={22}
+                  width={22}
+                  className="size-5 object-contain"
+                />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-heading text-base font-bold tracking-tight text-sidebar-foreground leading-tight">
+                  Inventry
+                </span>
                 {user?.company && (
-                  <span className="text-xs text-foreground/70 truncate">
+                  <span className="text-[11px] font-medium text-muted-foreground truncate">
                     {user.company.name}
                   </span>
                 )}
@@ -101,19 +119,22 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="py-2">
         <NavMain items={data.navMain} />
         <NavManage items={data.manage} />
         <NavAnalytics items={data.analytics} />
 
         {isAdmin && (
           <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>Administration</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+              Administration
+            </SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={pathname === "/users"}
-                  render={<Link href="/users" />}
+                  className="rounded-lg transition-colors data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-semibold"
+                  render={<Link href="/users" onClick={handleNavClick} />}
                 >
                   <UserCogIcon />
                   <span>User Management</span>
@@ -124,7 +145,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         )}
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="border-t border-sidebar-border/80 pt-3">
         <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>

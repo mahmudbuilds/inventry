@@ -24,6 +24,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useQuickCreate } from "@/context/quick-create-context";
 import { useUserRole } from "@/context/user-role-context";
@@ -40,10 +41,18 @@ export function NavMain({
   const pathname = usePathname();
   const { open } = useQuickCreate();
   const { canManageInventory } = useUserRole();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  const handleAction = (
+    type: "product" | "movement" | "supplier" | "category",
+  ) => {
+    if (isMobile) setOpenMobile(false);
+    open(type);
+  };
 
   return (
     <SidebarGroup>
-      <SidebarGroupContent className="flex flex-col gap-2">
+      <SidebarGroupContent className="flex flex-col gap-2.5">
         <SidebarMenu>
           {canManageInventory && (
             <SidebarMenuItem>
@@ -53,7 +62,7 @@ export function NavMain({
                   render={
                     <SidebarMenuButton
                       tooltip="Quick Create"
-                      className="w-full justify-between bg-primary font-medium text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+                      className="w-full h-10 justify-between rounded-xl bg-[#0E1320] font-semibold text-white shadow-xs transition duration-200 hover:bg-[#2544E8] hover:text-white active:scale-[0.99] dark:bg-primary dark:hover:bg-primary/90"
                     />
                   }
                 >
@@ -67,38 +76,38 @@ export function NavMain({
                   align="start"
                   side="bottom"
                   sideOffset={6}
-                  className="w-56"
+                  className="w-56 rounded-xl"
                 >
                   <DropdownMenuLabel className="text-xs text-muted-foreground">
                     Create New...
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    onClick={() => open("product")}
-                    className="flex items-center gap-2 cursor-pointer"
+                    onClick={() => handleAction("movement")}
+                    className="flex items-center gap-2.5 py-2 cursor-pointer"
                   >
-                    <BoxesIcon className="size-4 text-primary" />
+                    <ArrowLeftRightIcon className="size-4 text-[#0D9468]" />
+                    <span>Record Stock Movement</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleAction("product")}
+                    className="flex items-center gap-2.5 py-2 cursor-pointer"
+                  >
+                    <BoxesIcon className="size-4 text-[#2544E8]" />
                     <span>Add Product</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => open("movement")}
-                    className="flex items-center gap-2 cursor-pointer"
+                    onClick={() => handleAction("supplier")}
+                    className="flex items-center gap-2.5 py-2 cursor-pointer"
                   >
-                    <ArrowLeftRightIcon className="size-4 text-primary" />
-                    <span>Stock Movement</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => open("supplier")}
-                    className="flex items-center gap-2 cursor-pointer"
-                  >
-                    <TruckIcon className="size-4 text-primary" />
+                    <TruckIcon className="size-4 text-[#2544E8]" />
                     <span>Add Supplier</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => open("category")}
-                    className="flex items-center gap-2 cursor-pointer"
+                    onClick={() => handleAction("category")}
+                    className="flex items-center gap-2.5 py-2 cursor-pointer"
                   >
-                    <TagsIcon className="size-4 text-primary" />
+                    <TagsIcon className="size-4 text-[#2544E8]" />
                     <span>Add Category</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -112,7 +121,15 @@ export function NavMain({
               <SidebarMenuButton
                 tooltip={item.title}
                 isActive={pathname === item.url}
-                render={<Link href={item.url} />}
+                className="rounded-lg transition-colors data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-semibold"
+                render={
+                  <Link
+                    href={item.url}
+                    onClick={() => {
+                      if (isMobile) setOpenMobile(false);
+                    }}
+                  />
+                }
               >
                 {item.icon}
                 <span>{item.title}</span>

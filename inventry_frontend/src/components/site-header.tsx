@@ -1,16 +1,53 @@
+"use client";
+
+import { ArrowLeftRightIcon, PlusIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useQuickCreate } from "@/context/quick-create-context";
+import { useUserRole } from "@/context/user-role-context";
 
 export function SiteHeader({ title }: { title: string }) {
+  const { open } = useQuickCreate();
+  const { canManageInventory } = useUserRole();
+
   return (
-    <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
-      <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-        <SidebarTrigger className="-ml-1" />
-        <Separator
-          orientation="vertical"
-          className="mx-2 h-4 data-vertical:self-auto"
-        />
-        <h1 className="text-base font-medium">{title}</h1>
+    <header className="sticky top-0 z-20 flex h-(--header-height) shrink-0 items-center border-b border-border/80 bg-background/85 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
+      <div className="flex w-full items-center justify-between gap-2 px-4 lg:px-6">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <SidebarTrigger className="-ml-1" />
+          <Separator
+            orientation="vertical"
+            className="mx-1.5 h-4 data-vertical:self-auto"
+          />
+          <h1 className="font-heading text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
+            {title}
+          </h1>
+        </div>
+
+        {canManageInventory && (
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => open("movement")}
+              className="h-8 rounded-lg border-border bg-card text-xs font-medium shadow-2xs hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+            >
+              <ArrowLeftRightIcon className="size-3.5 text-[#0D9468]" />
+              <span className="hidden sm:inline">Record Movement</span>
+              <span className="sm:hidden">Move</span>
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => open("product")}
+              className="h-8 rounded-lg bg-[#0E1320] text-white text-xs font-medium hover:bg-[#2544E8] dark:bg-primary dark:hover:bg-primary/90"
+            >
+              <PlusIcon className="size-3.5" />
+              <span className="hidden sm:inline">Add Product</span>
+              <span className="sm:hidden">Add</span>
+            </Button>
+          </div>
+        )}
       </div>
     </header>
   );

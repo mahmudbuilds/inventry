@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { PasswordChangeDialog } from "@/components/password-change-dialog";
 import { AppSidebar } from "@/components/app-sidebar";
+import { PasswordChangeDialog } from "@/components/password-change-dialog";
 import { QuickCreateDrawer } from "@/components/quick-create-drawer";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { QuickCreateProvider } from "@/context/quick-create-context";
@@ -27,8 +27,8 @@ export function DashboardLayoutClient({
         <SidebarProvider
           style={
             {
-              "--sidebar-width": "calc(var(--spacing) * 72)",
-              "--header-height": "calc(var(--spacing) * 12)",
+              "--sidebar-width": "calc(var(--spacing) * 66)",
+              "--header-height": "calc(var(--spacing) * 14)",
             } as React.CSSProperties
           }
         >

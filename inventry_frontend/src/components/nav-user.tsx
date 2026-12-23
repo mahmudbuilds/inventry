@@ -90,48 +90,50 @@ export function NavUser({ user }: { user: UserType | null }) {
                 />
               }
             >
-              <Avatar className="size-8 rounded-lg grayscale">
+              <Avatar className="size-8 rounded-lg border border-border/80">
                 {user.avatar && (
                   <AvatarImage src={user.avatar} alt={user.name} />
                 )}
-                <AvatarFallback className="rounded-lg">
+                <AvatarFallback className="rounded-lg bg-[#EDF1FE] text-[#2544E8] font-semibold text-xs">
                   {user.name.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs text-foreground/70">
-                  {user.email} ({capitalize(user.role)})
+              <div className="grid flex-1 text-left text-sm leading-tight min-w-0">
+                <span className="truncate font-semibold text-sidebar-foreground">
+                  {user.name}
+                </span>
+                <span className="truncate text-[11px] text-muted-foreground">
+                  {capitalize(user.role)} &middot; {user.email}
                 </span>
               </div>
-              <EllipsisVerticalIcon className="ml-auto size-4" />
+              <EllipsisVerticalIcon className="ml-auto size-4 text-muted-foreground" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              className="min-w-56"
+              className="min-w-56 rounded-xl"
               side={isMobile ? "bottom" : "right"}
               align="end"
               sideOffset={4}
             >
               <DropdownMenuGroup>
                 <DropdownMenuLabel className="p-0 font-normal">
-                  <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                    <Avatar className="size-8">
+                  <div className="flex items-center gap-2.5 px-2 py-2 text-left text-sm">
+                    <Avatar className="size-8 rounded-lg">
                       {user.avatar && (
                         <AvatarImage src={user.avatar} alt={user.name} />
                       )}
-                      <AvatarFallback className="rounded-lg">
+                      <AvatarFallback className="rounded-lg bg-[#EDF1FE] text-[#2544E8] font-semibold text-xs">
                         {user.name.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-medium">{user.name}</span>
+                      <span className="truncate font-semibold">
+                        {user.name}
+                      </span>
                       <span className="truncate text-xs text-muted-foreground">
-                        <span className="font-bold">Role</span>:{" "}
                         {capitalize(user.role)}
                       </span>
                       {user.company && (
                         <span className="truncate text-xs text-muted-foreground">
-                          <span className="font-bold">Company</span>:{" "}
                           {user.company.name}
                         </span>
                       )}
