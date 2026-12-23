@@ -1,17 +1,25 @@
 "use client";
 
 import { ArrowRightIcon } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRef } from "react";
 import logo from "@/assets/logo.png";
+import { SMOOTH_EASE } from "@/components/landing/motion-primitives";
 import { DitherHalftoneBg } from "./dither-halftone-bg";
 
 const PRODUCT_LINKS = [
   { href: "#engine", label: "Live Simulator" },
   { href: "#analytics", label: "Analytics" },
   { href: "#pillars", label: "Reliability" },
-  { href: "#features", label: "Capabilities" },
+  { href: "#features", label: "Features" },
   { href: "#workflow", label: "How It Works" },
   { href: "#faq", label: "FAQ" },
 ];
@@ -23,55 +31,55 @@ const WORKSPACE_LINKS = [
 ];
 
 export function MinimalClosing() {
+  const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "center center"],
+  });
+
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 95,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const ctaY = useTransform(smoothScroll, [0, 1], [34, 0]);
+  const ctaScale = useTransform(smoothScroll, [0, 1], [0.95, 1]);
+  const ctaOpacity = useTransform(smoothScroll, [0, 0.7], [0.5, 1]);
+
   return (
-    <section className="relative overflow-hidden bg-[#161A1B] text-white pt-24 pb-12 sm:pt-32 sm:pb-16 px-4 sm:px-6 lg:px-8">
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden bg-[#161A1B] text-white pt-24 pb-12 sm:pt-32 sm:pb-16 px-4 sm:px-6 lg:px-8"
+    >
       {/* Animated Bayer-dithered / halftone moving footer background */}
       <DitherHalftoneBg variant="footer" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Closing CTA Band */}
-        <div className="max-w-3xl mx-auto text-center pb-20 sm:pb-24">
-          <motion.h2
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="font-heading text-3xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.035em] leading-[1.06] text-white"
-          >
-            Ready for clear, dependable inventory control?
-          </motion.h2>
+        {/* Closing CTA Band with scroll-driven settle */}
+        <motion.div
+          style={
+            shouldReduceMotion
+              ? undefined
+              : { y: ctaY, scale: ctaScale, opacity: ctaOpacity }
+          }
+          className="max-w-3xl mx-auto text-center pb-20 sm:pb-24 will-change-transform"
+        >
+          <h2 className="font-heading text-3xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.04em] leading-[1.04] text-white">
+            Ready to trust your stock numbers?
+          </h2>
 
-          <motion.p
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 0.55,
-              delay: 0.08,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="mt-5 text-base sm:text-lg text-slate-200 max-w-xl mx-auto leading-relaxed"
-          >
-            Set up your company workspace in minutes, invite your team, and keep
-            every product count accurate without spreadsheets or guesswork.
-          </motion.p>
+          <p className="mt-5 text-base sm:text-lg text-slate-200 max-w-xl mx-auto leading-relaxed">
+            Set up your workspace in a few minutes, invite your staff, and leave
+            manual spreadsheets behind.
+          </p>
 
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 0.55,
-              delay: 0.16,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto"
-          >
+          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
             <Link
               href="/signup"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_12px_32px_-8px_rgba(234,99,140,0.40)] transition hover:bg-[#FFD9DA] active:scale-[0.98]"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_14px_36px_-10px_rgba(234,99,140,0.45)] transition hover:bg-[#FFD9DA] active:scale-[0.98]"
             >
               <span>Create Free Account</span>
               <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
@@ -82,16 +90,22 @@ export function MinimalClosing() {
             >
               <span>Sign In to Dashboard</span>
             </Link>
-          </motion.div>
-        </div>
+          </div>
+        </motion.div>
 
         {/* Structured Multi-Column Footer */}
-        <footer className="pt-12 border-t border-white/15">
+        <motion.footer
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, ease: SMOOTH_EASE }}
+          className="pt-12 border-t border-white/15"
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12">
             {/* Brand Summary */}
             <div className="lg:col-span-5 space-y-4">
-              <Link href="/" className="inline-flex items-center gap-2.5">
-                <div className="flex size-9 items-center justify-center rounded-xl bg-white/10 border border-white/15 p-1.5 backdrop-blur-md">
+              <Link href="/" className="inline-flex items-center gap-2.5 group">
+                <div className="flex size-9 items-center justify-center rounded-xl bg-white/10 border border-white/15 p-1.5 backdrop-blur-md transition-transform group-hover:scale-105">
                   <Image
                     src={logo}
                     alt="Inventry Logo"
@@ -105,9 +119,8 @@ export function MinimalClosing() {
                 </span>
               </Link>
               <p className="text-sm text-slate-200 max-w-sm leading-relaxed">
-                Real-time inventory tracking, low-stock alerts, supplier
-                records, and clear analytics built for modern stores and
-                warehouses.
+                Live stock counts, early reorder alerts, supplier contacts, and
+                clear daily charts for stores and warehouses.
               </p>
             </div>
 
@@ -121,7 +134,7 @@ export function MinimalClosing() {
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      className="text-slate-200 hover:text-white transition-colors"
+                      className="text-slate-200 hover:text-[#FFD9DA] transition-colors"
                     >
                       {link.label}
                     </a>
@@ -141,7 +154,7 @@ export function MinimalClosing() {
                     <Link
                       href={link.href}
                       prefetch={link.href !== "/dashboard"}
-                      className="text-slate-200 hover:text-white transition-colors"
+                      className="text-slate-200 hover:text-[#FFD9DA] transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -153,16 +166,16 @@ export function MinimalClosing() {
             {/* Operational Assurances */}
             <div className="lg:col-span-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-4">
-                Standards
+                Built In
               </h3>
               <ul className="space-y-2.5 text-sm text-slate-200">
                 <li className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-emerald-400" />
-                  <span>Real-time sync</span>
+                  <span>Live stock sync</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-[#EA638C]" />
-                  <span>Protected &amp; encrypted</span>
+                  <span>Role permissions</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-emerald-400" />
@@ -180,10 +193,10 @@ export function MinimalClosing() {
             </p>
             <div className="flex items-center gap-2 text-emerald-300 font-medium">
               <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>All workspace services operational</span>
+              <span>All systems online</span>
             </div>
           </div>
-        </footer>
+        </motion.footer>
       </div>
     </section>
   );
