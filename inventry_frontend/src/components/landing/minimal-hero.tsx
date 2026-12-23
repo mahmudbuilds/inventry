@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  ArrowDownIcon,
-  ArrowRightIcon,
-  CheckIcon,
-  PackageCheckIcon,
-  TruckIcon,
-} from "lucide-react";
+import { ArrowDownIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
 import {
   motion,
   useReducedMotion,
@@ -14,11 +8,10 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
-import warehouseRobotics from "@/assets/warehouse-robotics.jpg";
 import { DitherHalftoneBg } from "./dither-halftone-bg";
+import { HeroDashboardDemo } from "./hero-dashboard-demo";
 import { SMOOTH_EASE } from "./motion-primitives";
 
 const HERO_PROOFS = [
@@ -52,12 +45,9 @@ export function MinimalHero() {
   // Layered scroll-driven depth transforms
   const yHeading = useTransform(smoothScroll, [0, 1], [0, 64]);
   const opacityHeading = useTransform(smoothScroll, [0, 0.55], [1, 0.25]);
-  const yVisual = useTransform(smoothScroll, [0, 1], [0, -42]);
-  const scaleVisual = useTransform(smoothScroll, [0, 0.75], [0.97, 1.015]);
-  const rotateXVisual = useTransform(smoothScroll, [0, 0.45], [5.5, 0]);
-  const yPhoto = useTransform(smoothScroll, [0, 1], [-14, 24]);
-  const yBadgeLeft = useTransform(smoothScroll, [0, 1], [0, -34]);
-  const yBadgeRight = useTransform(smoothScroll, [0, 1], [0, 26]);
+  const yVisual = useTransform(smoothScroll, [0, 1], [0, -36]);
+  const scaleVisual = useTransform(smoothScroll, [0, 0.75], [0.975, 1.015]);
+  const rotateXVisual = useTransform(smoothScroll, [0, 0.45], [5, 0]);
 
   return (
     <section
@@ -213,97 +203,8 @@ export function MinimalHero() {
                 </div>
               </div>
 
-              {/* Parallax Fulfillment Image & Floating Activity Badges */}
-              <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[#1B2021]">
-                <motion.div
-                  style={
-                    shouldReduceMotion ? undefined : { y: yPhoto, scale: 1.07 }
-                  }
-                  className="relative h-full w-full will-change-transform"
-                >
-                  <Image
-                    src={warehouseRobotics}
-                    alt="Modern warehouse shelving and organized inventory workspace"
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 90vw, 1024px"
-                    className="object-cover object-center"
-                    priority
-                  />
-                </motion.div>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1B2021]/75 via-[#1B2021]/10 to-transparent pointer-events-none" />
-
-                {/* Floating Badge 1 with Independent Scroll Parallax */}
-                <motion.div
-                  initial={
-                    shouldReduceMotion ? false : { opacity: 0, x: -20, y: 8 }
-                  }
-                  animate={{ opacity: 1, x: 0, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.5, ease: SMOOTH_EASE }}
-                  style={shouldReduceMotion ? undefined : { y: yBadgeLeft }}
-                  className="hidden sm:flex absolute top-5 left-5 items-center gap-3 rounded-2xl bg-[#1B2021]/88 border border-white/15 px-4 py-3 shadow-xl backdrop-blur-md will-change-transform"
-                >
-                  <div className="size-9 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-400">
-                    <PackageCheckIcon className="size-4" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-medium text-slate-400">
-                      Shipped Today
-                    </div>
-                    <div className="text-sm font-semibold text-white tabular-nums">
-                      184 Dispatches
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Floating Badge 2 with Counter-Scroll Parallax */}
-                <motion.div
-                  initial={
-                    shouldReduceMotion ? false : { opacity: 0, x: 20, y: 8 }
-                  }
-                  animate={{ opacity: 1, x: 0, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.6, ease: SMOOTH_EASE }}
-                  style={shouldReduceMotion ? undefined : { y: yBadgeRight }}
-                  className="hidden sm:flex absolute bottom-5 right-5 items-center gap-3 rounded-2xl bg-[#1B2021]/88 border border-white/15 px-4 py-3 shadow-xl backdrop-blur-md will-change-transform"
-                >
-                  <div className="size-9 rounded-xl bg-[#89023E]/30 border border-[#EA638C]/35 flex items-center justify-center text-[#EA638C]">
-                    <TruckIcon className="size-4" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-medium text-slate-400">
-                      Received Today
-                    </div>
-                    <div className="text-sm font-semibold text-white tabular-nums">
-                      1,250 Units In
-                    </div>
-                  </div>
-                </motion.div>
-              </div>
-
-              {/* Mobile Activity Row */}
-              <div className="grid grid-cols-2 divide-x divide-white/10 border-t border-white/10 bg-[#242830] sm:hidden">
-                <div className="p-3.5 flex items-center gap-2.5">
-                  <PackageCheckIcon className="size-4 text-emerald-400 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-[10px] text-slate-400 truncate">
-                      Shipped Today
-                    </div>
-                    <div className="text-xs font-semibold text-white tabular-nums">
-                      184 Dispatches
-                    </div>
-                  </div>
-                </div>
-                <div className="p-3.5 flex items-center gap-2.5">
-                  <TruckIcon className="size-4 text-[#EA638C] shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-[10px] text-slate-400 truncate">
-                      Received Today
-                    </div>
-                    <div className="text-xs font-semibold text-white tabular-nums">
-                      1,250 Units In
-                    </div>
-                  </div>
-                </div>
-              </div>
+              {/* Interactive Live Dashboard Demo */}
+              <HeroDashboardDemo />
 
               {/* Responsive 4-Column Metrics Ribbon */}
               <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/10 border-t border-white/10 bg-[#1F232A]">
