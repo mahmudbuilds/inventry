@@ -94,7 +94,7 @@ export function SignupForm({
 
   return (
     <div className={cn("w-full", className)} {...props}>
-      <div className="bg-white rounded-2xl border border-zinc-200/90 shadow-xs p-7 sm:p-9">
+      <div className="bg-white rounded-2xl border border-[#EDE1E4] shadow-xs p-7 sm:p-9">
         {/* Header */}
         <div className="mb-6 text-left">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 font-sans">
@@ -127,7 +127,7 @@ export function SignupForm({
               Company Name
             </label>
             <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-indigo-600 transition-colors">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-[#89023E] transition-colors">
                 <Building2Icon className="size-4" />
               </div>
               <input
@@ -138,7 +138,7 @@ export function SignupForm({
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="e.g. Acme Supplies"
-                className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10"
+                className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-[#89023E] focus:ring-3 focus:ring-[#89023E]/10"
               />
             </div>
           </div>
@@ -153,7 +153,7 @@ export function SignupForm({
                 Username
               </label>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-indigo-600 transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-[#89023E] transition-colors">
                   <UserIcon className="size-4" />
                 </div>
                 <input
@@ -165,7 +165,7 @@ export function SignupForm({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="johndoe"
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-[#89023E] focus:ring-3 focus:ring-[#89023E]/10"
                 />
               </div>
             </div>
@@ -178,7 +178,7 @@ export function SignupForm({
                 Email
               </label>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-indigo-600 transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-[#89023E] transition-colors">
                   <MailIcon className="size-4" />
                 </div>
                 <input
@@ -190,7 +190,7 @@ export function SignupForm({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex@example.com"
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-[#89023E] focus:ring-3 focus:ring-[#89023E]/10"
                 />
               </div>
             </div>
@@ -205,7 +205,7 @@ export function SignupForm({
               Password
             </label>
             <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-indigo-600 transition-colors">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-[#89023E] transition-colors">
                 <LockIcon className="size-4" />
               </div>
               <input
@@ -217,7 +217,7 @@ export function SignupForm({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full pl-10 pr-10 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10"
+                className="w-full pl-10 pr-10 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-[#89023E] focus:ring-3 focus:ring-[#89023E]/10"
               />
               <button
                 type="button"
@@ -257,7 +257,7 @@ export function SignupForm({
               )}
             </div>
             <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-indigo-600 transition-colors">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-[#89023E] transition-colors">
                 <ShieldCheckIcon className="size-4" />
               </div>
               <input
@@ -273,7 +273,7 @@ export function SignupForm({
                   "w-full pl-10 pr-10 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:ring-3",
                   passwordsMismatch
                     ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                    : "border-zinc-200 focus:border-indigo-500 focus:ring-indigo-500/10",
+                    : "border-zinc-200 focus:border-[#89023E] focus:ring-[#89023E]/10",
                 )}
               />
               <button
@@ -299,7 +299,7 @@ export function SignupForm({
               type="submit"
               disabled={submitting}
               aria-busy={submitting}
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#89023E] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#6E0232] active:scale-[0.99] disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
             >
               {submitting ? (
                 <>
@@ -322,7 +322,7 @@ export function SignupForm({
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline underline-offset-4 transition-colors"
+              className="font-semibold text-[#89023E] hover:text-[#6E0232] hover:underline underline-offset-4 transition-colors"
             >
               Sign in
             </Link>
