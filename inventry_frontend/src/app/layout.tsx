@@ -10,12 +10,6 @@ const geistSans = Geist({
   display: "swap",
 });
 
-const geistHeading = Geist({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -39,7 +33,6 @@ export default function RootLayout({
       className={cn(
         "h-full scroll-smooth antialiased font-sans",
         geistSans.variable,
-        geistHeading.variable,
         geistMono.variable,
       )}
     >

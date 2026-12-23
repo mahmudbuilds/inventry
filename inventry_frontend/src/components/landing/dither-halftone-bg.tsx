@@ -207,11 +207,14 @@ function startWebGLHalftone(
   canvas: HTMLCanvasElement,
   gl: WebGLRenderingContext,
   variant: "hero" | "footer",
-  getReduceMotion: () => boolean,
-  getIsVisible: () => boolean,
   pointerTarget: { x: number; y: number; active: number },
   pointerSmooth: { x: number; y: number; active: number },
-): (() => void) | null {
+): {
+  renderStatic: () => void;
+  start: () => void;
+  stop: () => void;
+  cleanup: () => void;
+} | null {
   const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
   const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
   const program = vs && fs ? gl.createProgram() : null;
@@ -267,6 +270,9 @@ function startWebGLHalftone(
 
   resize();
 
+  let elapsedSec = 2.4;
+  let lastFrameMs = 0;
+
   const render = (timeSec: number) => {
     pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * 0.06;
     pointerSmooth.y += (pointerTarget.y - pointerSmooth.y) * 0.06;
@@ -282,33 +288,55 @@ function startWebGLHalftone(
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
+  let rafId = 0;
+  let running = false;
+
+  const tick = (now: number) => {
+    if (!running) return;
+    if (lastFrameMs > 0) {
+      elapsedSec += Math.min((now - lastFrameMs) / 1000, 0.1);
+    }
+    lastFrameMs = now;
+    render(elapsedSec);
+    rafId = window.requestAnimationFrame(tick);
+  };
+
+  const start = () => {
+    if (running) return;
+    running = true;
+    lastFrameMs = performance.now();
+    rafId = window.requestAnimationFrame(tick);
+  };
+
+  const stop = () => {
+    if (!running) return;
+    running = false;
+    window.cancelAnimationFrame(rafId);
+    rafId = 0;
+  };
+
+  const renderStatic = () => {
+    render(elapsedSec);
+  };
+
   const ro = new ResizeObserver(() => {
     resize();
-    if (getReduceMotion()) render(2.4);
+    if (!running) renderStatic();
   });
   ro.observe(canvas);
 
-  let rafId = 0;
-  const start = performance.now();
-  if (getReduceMotion()) {
-    render(2.4);
-  } else {
-    const tick = (now: number) => {
-      if (getIsVisible()) {
-        render((now - start) / 1000);
-      }
-      rafId = window.requestAnimationFrame(tick);
-    };
-    rafId = window.requestAnimationFrame(tick);
-  }
-
-  return () => {
-    window.cancelAnimationFrame(rafId);
-    ro.disconnect();
-    gl.deleteBuffer(buffer);
-    gl.deleteProgram(program);
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
+  return {
+    renderStatic,
+    start,
+    stop,
+    cleanup: () => {
+      stop();
+      ro.disconnect();
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    },
   };
 }
 
@@ -324,24 +352,14 @@ export function DitherHalftoneBg({
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduceMotion = motionQuery.matches;
-    const onMotionChange = (e: MediaQueryListEvent) => {
-      reduceMotion = e.matches;
-    };
-    motionQuery.addEventListener("change", onMotionChange);
-
     let isVisible = true;
-    const io = new IntersectionObserver(
-      (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.01 },
-    );
-    io.observe(canvas);
+    let isTabVisible = !document.hidden;
 
     const pointerTarget = { x: 0.55, y: 0.6, active: 0 };
     const pointerSmooth = { x: 0.55, y: 0.6, active: 0 };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (!isVisible || reduceMotion) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       const nx = (e.clientX - rect.left) / rect.width;
@@ -356,6 +374,13 @@ export function DitherHalftoneBg({
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
+    let controller: {
+      renderStatic: () => void;
+      start: () => void;
+      stop: () => void;
+      cleanup: () => void;
+    } | null = null;
+
     // Try WebGL first for silky 60fps domain-warped halftone/dither shader
     const gl = canvas.getContext("webgl", {
       alpha: false,
@@ -366,111 +391,166 @@ export function DitherHalftoneBg({
     });
 
     if (gl) {
-      const cleanupWebGL = startWebGLHalftone(
+      controller = startWebGLHalftone(
         canvas,
         gl,
         variant,
-        () => reduceMotion,
-        () => isVisible,
         pointerTarget,
         pointerSmooth,
       );
-      if (cleanupWebGL) {
-        return () => {
-          cleanupWebGL();
-          io.disconnect();
-          window.removeEventListener("pointermove", onPointerMove);
-          motionQuery.removeEventListener("change", onMotionChange);
-        };
-      }
     }
 
     // Smooth continuous-radius 2D fallback if WebGL is unavailable
-    const ctx = canvas.getContext("2d", { alpha: false });
-    if (!ctx) {
-      io.disconnect();
-      window.removeEventListener("pointermove", onPointerMove);
-      motionQuery.removeEventListener("change", onMotionChange);
-      return;
+    if (!controller) {
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) {
+        window.removeEventListener("pointermove", onPointerMove);
+        return;
+      }
+
+      let width = 1;
+      let height = 1;
+      const resize2d = () => {
+        const rect = canvas.getBoundingClientRect();
+        width = Math.max(1, Math.floor(rect.width));
+        height = Math.max(1, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize2d();
+
+      let elapsedSec = 1.6;
+      let lastFrameMs = 0;
+
+      const draw2d = (t: number) => {
+        ctx.fillStyle = "#161A1B";
+        ctx.fillRect(0, 0, width, height);
+        const pitch = 7;
+        const cols = Math.ceil(width / pitch);
+        const rows = Math.ceil(height / pitch);
+        const TWO_PI = Math.PI * 2;
+        const isHero = variant === "hero";
+
+        for (let row = 0; row < rows; row++) {
+          const y = row * pitch + pitch * 0.5;
+          const ny = y / height;
+          for (let col = 0; col < cols; col++) {
+            const x = col * pitch + pitch * 0.5;
+            const nx = x / width;
+            const wave =
+              (Math.sin(nx * 3.2 + t * 0.35 + Math.cos(ny * 2.6 - t * 0.22)) +
+                Math.cos(ny * 3.1 - t * 0.28 + Math.sin(nx * 2.4 + t * 0.2)) +
+                2) *
+              0.25;
+            const env = isHero
+              ? Math.exp(
+                  -(((nx - 0.52) / 0.6) ** 2) - ((ny - 0.18) / 0.45) ** 2,
+                ) * 0.65
+              : Math.exp(
+                  -(((nx - 0.5) / 0.7) ** 2) - ((ny - 0.85) / 0.45) ** 2,
+                ) * 0.65;
+            const v = Math.max(0, Math.min(1, wave * 0.55 + env * 0.65));
+            if (v < 0.14) continue;
+            const r = Math.min(2.4, v ** 1.4 * 2.4);
+            ctx.fillStyle =
+              v > 0.62
+                ? `rgba(234, 99, 140, ${(v * 0.68).toFixed(3)})`
+                : `rgba(137, 2, 62, ${(v * 0.78).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, TWO_PI);
+            ctx.fill();
+          }
+        }
+      };
+
+      let rafId = 0;
+      let running = false;
+
+      const tick2d = (now: number) => {
+        if (!running) return;
+        if (lastFrameMs > 0) {
+          elapsedSec += Math.min((now - lastFrameMs) / 1000, 0.1);
+        }
+        lastFrameMs = now;
+        draw2d(elapsedSec);
+        rafId = window.requestAnimationFrame(tick2d);
+      };
+
+      const start2d = () => {
+        if (running) return;
+        running = true;
+        lastFrameMs = performance.now();
+        rafId = window.requestAnimationFrame(tick2d);
+      };
+
+      const stop2d = () => {
+        if (!running) return;
+        running = false;
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      };
+
+      const ro2d = new ResizeObserver(() => {
+        resize2d();
+        if (!running) draw2d(elapsedSec);
+      });
+      ro2d.observe(canvas);
+
+      controller = {
+        renderStatic: () => draw2d(elapsedSec),
+        start: start2d,
+        stop: stop2d,
+        cleanup: () => {
+          stop2d();
+          ro2d.disconnect();
+        },
+      };
     }
 
-    let width = 1;
-    let height = 1;
-    const resize2d = () => {
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize2d();
-
-    const draw2d = (t: number) => {
-      ctx.fillStyle = "#161A1B";
-      ctx.fillRect(0, 0, width, height);
-      const pitch = 7;
-      const cols = Math.ceil(width / pitch);
-      const rows = Math.ceil(height / pitch);
-      const TWO_PI = Math.PI * 2;
-      const isHero = variant === "hero";
-
-      for (let row = 0; row < rows; row++) {
-        const y = row * pitch + pitch * 0.5;
-        const ny = y / height;
-        for (let col = 0; col < cols; col++) {
-          const x = col * pitch + pitch * 0.5;
-          const nx = x / width;
-          const wave =
-            (Math.sin(nx * 3.2 + t * 0.35 + Math.cos(ny * 2.6 - t * 0.22)) +
-              Math.cos(ny * 3.1 - t * 0.28 + Math.sin(nx * 2.4 + t * 0.2)) +
-              2) *
-            0.25;
-          const env = isHero
-            ? Math.exp(
-                -(((nx - 0.52) / 0.6) ** 2) - ((ny - 0.18) / 0.45) ** 2,
-              ) * 0.65
-            : Math.exp(-(((nx - 0.5) / 0.7) ** 2) - ((ny - 0.85) / 0.45) ** 2) *
-              0.65;
-          const v = Math.max(0, Math.min(1, wave * 0.55 + env * 0.65));
-          if (v < 0.14) continue;
-          const r = Math.min(2.4, v ** 1.4 * 2.4);
-          ctx.fillStyle =
-            v > 0.62
-              ? `rgba(234, 99, 140, ${(v * 0.68).toFixed(3)})`
-              : `rgba(137, 2, 62, ${(v * 0.78).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(x, y, r, 0, TWO_PI);
-          ctx.fill();
-        }
+    const syncLoop = () => {
+      if (!controller) return;
+      if (reduceMotion) {
+        controller.stop();
+        controller.renderStatic();
+      } else if (isVisible && isTabVisible) {
+        controller.start();
+      } else {
+        controller.stop();
       }
     };
 
-    const ro2d = new ResizeObserver(() => {
-      resize2d();
-      if (reduceMotion) draw2d(1.6);
-    });
-    ro2d.observe(canvas);
+    controller.renderStatic();
+    syncLoop();
 
-    let rafId = 0;
-    const start2d = performance.now();
-    if (reduceMotion) {
-      draw2d(1.6);
-    } else {
-      const tick2d = (now: number) => {
-        if (isVisible) draw2d((now - start2d) / 1000);
-        rafId = window.requestAnimationFrame(tick2d);
-      };
-      rafId = window.requestAnimationFrame(tick2d);
-    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+        syncLoop();
+      },
+      { threshold: 0.01 },
+    );
+    io.observe(canvas);
+
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reduceMotion = e.matches;
+      syncLoop();
+    };
+    motionQuery.addEventListener("change", onMotionChange);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      ro2d.disconnect();
+      controller?.cleanup();
       io.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       motionQuery.removeEventListener("change", onMotionChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [variant]);
 

@@ -11,8 +11,10 @@ import {
   LayersIcon,
   LayoutDashboardIcon,
   PlusIcon,
+  RotateCcwIcon,
+  ShieldAlertIcon,
   TriangleAlertIcon,
-  TruckIcon,
+  XIcon,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
@@ -20,15 +22,33 @@ import { useState } from "react";
 import logo from "@/assets/logo.png";
 import { SMOOTH_EASE } from "@/components/landing/motion-primitives";
 
-type DemoTab = "overview" | "products" | "low-stock";
+type DemoTab = "overview" | "products" | "low-stock" | "activity";
 type ChartRange = "7d" | "30d";
+
+interface DemoProduct {
+  sku: string;
+  name: string;
+  category: string;
+  qty: number;
+  reorder: number;
+  supplier: string;
+}
+
+interface ActivityEntry {
+  id: number;
+  type: "IN" | "OUT";
+  product: string;
+  sku: string;
+  qty: number;
+  user: string;
+  time: string;
+}
 
 const FLOW_SERIES: Record<
   ChartRange,
   {
-    inTotal: string;
-    outTotal: string;
-    net: string;
+    baseIn: number;
+    baseOut: number;
     inPath: string;
     inArea: string;
     outPath: string;
@@ -36,9 +56,8 @@ const FLOW_SERIES: Record<
   }
 > = {
   "7d": {
-    inTotal: "+1,240",
-    outTotal: "-860",
-    net: "+380",
+    baseIn: 1240,
+    baseOut: 860,
     inPath:
       "M 0 82 C 45 70, 75 44, 120 48 C 165 52, 200 22, 250 30 C 295 36, 330 16, 380 20",
     inArea:
@@ -49,9 +68,8 @@ const FLOW_SERIES: Record<
       "M 0 92 C 45 84, 80 72, 120 68 C 165 64, 205 56, 250 52 C 295 48, 335 42, 380 46 L 380 110 L 0 110 Z",
   },
   "30d": {
-    inTotal: "+4,890",
-    outTotal: "-3,410",
-    net: "+1,480",
+    baseIn: 4890,
+    baseOut: 3410,
     inPath:
       "M 0 74 C 45 58, 85 62, 125 36 C 170 14, 215 40, 260 24 C 305 12, 340 28, 380 14",
     inArea:
@@ -63,7 +81,7 @@ const FLOW_SERIES: Record<
   },
 };
 
-const INITIAL_DEMO_PRODUCTS = [
+const INITIAL_DEMO_PRODUCTS: DemoProduct[] = [
   {
     sku: "INV-1042",
     name: "Wireless Barcode Scanner",
@@ -98,10 +116,10 @@ const INITIAL_DEMO_PRODUCTS = [
   },
 ];
 
-const RECENT_ACTIVITY = [
+const INITIAL_ACTIVITY: ActivityEntry[] = [
   {
     id: 1,
-    type: "IN" as const,
+    type: "IN",
     product: "Thermal Shipping Roll (500)",
     sku: "INV-2088",
     qty: 120,
@@ -110,7 +128,7 @@ const RECENT_ACTIVITY = [
   },
   {
     id: 2,
-    type: "OUT" as const,
+    type: "OUT",
     product: "Wireless Barcode Scanner",
     sku: "INV-1042",
     qty: 14,
@@ -119,7 +137,7 @@ const RECENT_ACTIVITY = [
   },
   {
     id: 3,
-    type: "OUT" as const,
+    type: "OUT",
     product: "Heavy-Duty Pallet Wrap",
     sku: "INV-3310",
     qty: 32,
@@ -131,41 +149,116 @@ const RECENT_ACTIVITY = [
 export function HeroDashboardDemo() {
   const [activeTab, setActiveTab] = useState<DemoTab>("overview");
   const [range, setRange] = useState<ChartRange>("30d");
-  const [products, setProducts] = useState(INITIAL_DEMO_PRODUCTS);
+  const [products, setProducts] = useState<DemoProduct[]>(
+    INITIAL_DEMO_PRODUCTS,
+  );
+  const [activity, setActivity] = useState<ActivityEntry[]>(INITIAL_ACTIVITY);
+  const [deltaIn, setDeltaIn] = useState(0);
+  const [deltaOut, setDeltaOut] = useState(0);
+  const [quickLogOpen, setQuickLogOpen] = useState(false);
+  const [selectedSku, setSelectedSku] = useState(INITIAL_DEMO_PRODUCTS[1].sku);
+  const [blockedNotice, setBlockedNotice] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const totalUnits = products.reduce((sum, item) => sum + item.qty, 0) + 24626;
   const lowStockItems = products.filter((item) => item.qty <= item.reorder);
   const flow = FLOW_SERIES[range];
+  const flowIn = flow.baseIn + deltaIn;
+  const flowOut = flow.baseOut + deltaOut;
+  const flowNet = flowIn - flowOut;
+  const hasChanges = deltaIn > 0 || deltaOut > 0 || blockedNotice !== null;
 
-  const restockProduct = (sku: string) => {
+  const logMovement = (sku: string, type: "IN" | "OUT", amount: number) => {
+    const target = products.find((item) => item.sku === sku);
+    if (!target) return;
+
+    if (type === "OUT" && amount > target.qty) {
+      setBlockedNotice(
+        `Oversell blocked: ${target.name} only has ${target.qty} on hand, so ${amount} units cannot be dispatched.`,
+      );
+      return;
+    }
+
+    setBlockedNotice(null);
     setProducts((prev) =>
       prev.map((item) =>
-        item.sku === sku ? { ...item, qty: item.qty + 25 } : item,
+        item.sku === sku
+          ? {
+              ...item,
+              qty: type === "IN" ? item.qty + amount : item.qty - amount,
+            }
+          : item,
       ),
     );
+    if (type === "IN") {
+      setDeltaIn((prev) => prev + amount);
+    } else {
+      setDeltaOut((prev) => prev + amount);
+    }
+    setActivity((prev) => [
+      {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type,
+        product: target.name,
+        sku: target.sku,
+        qty: amount,
+        user: "You",
+        time: "Just now",
+      },
+      ...prev,
+    ]);
+  };
+
+  const resetDemo = () => {
+    setProducts(INITIAL_DEMO_PRODUCTS);
+    setActivity(INITIAL_ACTIVITY);
+    setDeltaIn(0);
+    setDeltaOut(0);
+    setBlockedNotice(null);
+    setQuickLogOpen(false);
   };
 
   const navItems: {
     id: DemoTab;
     label: string;
+    mobileLabel: string;
     icon: typeof LayoutDashboardIcon;
     badge?: number;
   }[] = [
-    { id: "overview", label: "Dashboard", icon: LayoutDashboardIcon },
-    { id: "products", label: "Products", icon: BoxesIcon },
+    {
+      id: "overview",
+      label: "Dashboard",
+      mobileLabel: "Dashboard",
+      icon: LayoutDashboardIcon,
+    },
+    {
+      id: "products",
+      label: "Products",
+      mobileLabel: "Products",
+      icon: BoxesIcon,
+    },
     {
       id: "low-stock",
       label: "Low Stock",
+      mobileLabel: "Low Stock",
       icon: TriangleAlertIcon,
       badge: lowStockItems.length,
     },
+    {
+      id: "activity",
+      label: "Stock History",
+      mobileLabel: "History",
+      icon: ArrowLeftRightIcon,
+    },
   ];
+
+  const selectedQuickItem =
+    products.find((item) => item.sku === selectedSku) ?? products[0];
 
   return (
     <div className="bg-[#FDF9FA] text-[#1B2021] text-left">
       {/* Mobile Tab Switcher inside Demo (< md) */}
-      <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2.5 border-b border-[#EDE1E4] bg-white">
+      <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2.5 border-b border-[#EDE1E4] bg-white overflow-x-auto">
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="size-6 rounded-lg bg-[#1B2021] flex items-center justify-center p-1 shrink-0">
             <Image
@@ -176,12 +269,12 @@ export function HeroDashboardDemo() {
               className="size-3.5 object-contain"
             />
           </div>
-          <span className="hidden xs:inline sm:inline font-heading text-xs font-bold text-[#1B2021]">
+          <span className="hidden sm:inline font-heading text-xs font-bold text-[#1B2021]">
             Inventry
           </span>
         </div>
 
-        <div className="flex items-center gap-0.5 rounded-full bg-[#FAF3F5] border border-[#EDE1E4] p-0.5">
+        <div className="flex items-center gap-0.5 rounded-full bg-[#FAF3F5] border border-[#EDE1E4] p-0.5 shrink-0">
           {navItems.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -189,7 +282,7 @@ export function HeroDashboardDemo() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`relative rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   active ? "text-white" : "text-[#4B505E]"
                 }`}
               >
@@ -200,7 +293,7 @@ export function HeroDashboardDemo() {
                     className="absolute inset-0 rounded-full bg-[#89023E]"
                   />
                 )}
-                <span className="relative z-10">{tab.label}</span>
+                <span className="relative z-10">{tab.mobileLabel}</span>
               </button>
             );
           })}
@@ -208,7 +301,7 @@ export function HeroDashboardDemo() {
       </div>
 
       {/* Main Split App Shell */}
-      <div className="grid grid-cols-1 md:grid-cols-12 min-h-[430px] sm:min-h-[470px]">
+      <div className="grid grid-cols-1 md:grid-cols-12 min-h-[450px] sm:min-h-[490px]">
         {/* Left Sidebar Preview (Desktop md+) */}
         <aside className="hidden md:flex md:col-span-3 flex-col justify-between border-r border-[#EDE1E4] bg-[#FAF3F5] p-4">
           <div className="space-y-4">
@@ -227,25 +320,26 @@ export function HeroDashboardDemo() {
                 <div className="font-heading text-xs font-bold text-[#1B2021] leading-tight">
                   Inventry
                 </div>
-                <div className="text-[10px] text-[#686D7A] truncate">
+                <div className="text-xs text-[#686D7A] truncate">
                   Northgate Supply
                 </div>
               </div>
             </div>
 
-            {/* Quick Create Button */}
+            {/* Working Quick Stock Log Toggle */}
             <button
               type="button"
-              onClick={() => setActiveTab("products")}
-              className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#1B2021] to-[#30343F] px-3 py-2 text-[11px] font-semibold text-white shadow-xs transition hover:from-[#89023E] hover:to-[#6E0232] cursor-pointer"
+              onClick={() => setQuickLogOpen((prev) => !prev)}
+              aria-expanded={quickLogOpen}
+              className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#1B2021] px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#89023E] cursor-pointer"
             >
               <PlusIcon className="size-3.5" />
-              <span>Quick Create</span>
+              <span>{quickLogOpen ? "Close Quick Log" : "Log Stock"}</span>
             </button>
 
-            {/* Interactive Sidebar Links */}
+            {/* Interactive Sidebar Links — Every Item Is Live */}
             <div className="space-y-1">
-              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#686D7A]">
+              <div className="px-2 pb-1 text-xs font-semibold text-[#686D7A]">
                 Workspace
               </div>
               {navItems.map((item) => {
@@ -277,36 +371,25 @@ export function HeroDashboardDemo() {
                       <span className="truncate">{item.label}</span>
                     </span>
                     {typeof item.badge === "number" && item.badge > 0 && (
-                      <span className="relative z-10 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 tabular-nums">
+                      <span className="relative z-10 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800 tabular-nums">
                         {item.badge}
                       </span>
                     )}
                   </button>
                 );
               })}
-
-              <div className="pt-2 space-y-1 opacity-75">
-                <div className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#686D7A]">
-                  <ArrowLeftRightIcon className="size-3.5" />
-                  <span>Movements</span>
-                </div>
-                <div className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#686D7A]">
-                  <TruckIcon className="size-3.5" />
-                  <span>Suppliers</span>
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Live Sync Footer */}
-          <div className="rounded-xl border border-[#EDE1E4] bg-white p-2.5 flex items-center gap-2">
-            <span className="size-2 rounded-full bg-[#0D9468] animate-pulse shrink-0" />
+          {/* Demo Status Footer */}
+          <div className="rounded-xl border border-[#EDE1E4] bg-white p-3 flex items-center gap-2.5">
+            <span className="size-2 rounded-full bg-[#0D9468] shrink-0" />
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-[#1B2021] truncate">
-                Workspace live
+              <div className="text-xs font-semibold text-[#1B2021] truncate">
+                Sample workspace
               </div>
-              <div className="text-[10px] text-[#686D7A] truncate">
-                Click tabs to explore
+              <div className="text-xs text-[#686D7A] truncate">
+                Try logging stock or restocking
               </div>
             </div>
           </div>
@@ -314,15 +397,15 @@ export function HeroDashboardDemo() {
 
         {/* Right Main Content Canvas */}
         <div className="md:col-span-9 p-4 sm:p-5 space-y-4">
-          {/* Mini Obsidian Command Banner */}
+          {/* Mini Obsidian Command Banner — Single Navigation Truth + Actions */}
           <div className="relative overflow-hidden rounded-2xl border border-[#30343F] bg-[#161A1B] px-4 py-3.5 sm:px-5 sm:py-4 text-white">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_120%_at_90%_20%,rgba(137,2,62,0.52),transparent_70%),radial-gradient(40%_90%_at_70%_95%,rgba(234,99,140,0.28),transparent_65%)]"
             />
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10px] font-medium">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-medium">
                   {lowStockItems.length > 0 ? (
                     <>
                       <span className="size-1.5 rounded-full bg-amber-400" />
@@ -336,7 +419,7 @@ export function HeroDashboardDemo() {
                     </>
                   ) : (
                     <>
-                      <CheckCircle2Icon className="size-3 text-emerald-400" />
+                      <CheckCircle2Icon className="size-3.5 text-emerald-400" />
                       <span className="text-emerald-200">
                         All stock healthy
                       </span>
@@ -345,50 +428,144 @@ export function HeroDashboardDemo() {
                 </div>
                 <div className="mt-1.5 font-heading text-base sm:text-lg font-semibold tracking-tight text-white">
                   {activeTab === "overview"
-                    ? "Inventory Overview"
+                    ? "Dashboard"
                     : activeTab === "products"
-                      ? "Product Catalog"
-                      : "Low-Stock Queue"}
+                      ? "Products"
+                      : activeTab === "low-stock"
+                        ? "Low Stock"
+                        : "Stock History"}
                 </div>
               </div>
 
-              <div className="hidden sm:flex items-center gap-1.5 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveTab("overview")}
-                  className={`rounded-full px-2.5 py-1 border transition cursor-pointer ${
-                    activeTab === "overview"
-                      ? "bg-white text-[#1B2021] border-white font-semibold"
-                      : "bg-white/10 text-slate-200 border-white/15 hover:bg-white/20"
-                  }`}
+                  onClick={() => setQuickLogOpen((prev) => !prev)}
+                  className="md:hidden inline-flex items-center gap-1.5 rounded-full bg-white text-[#1B2021] px-3 py-1.5 text-xs font-semibold transition hover:bg-[#FFD9DA] cursor-pointer"
                 >
-                  Overview
+                  <PlusIcon className="size-3.5" />
+                  <span>{quickLogOpen ? "Close" : "Log Stock"}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("products")}
-                  className={`rounded-full px-2.5 py-1 border transition cursor-pointer ${
-                    activeTab === "products"
-                      ? "bg-white text-[#1B2021] border-white font-semibold"
-                      : "bg-white/10 text-slate-200 border-white/15 hover:bg-white/20"
-                  }`}
-                >
-                  Catalog
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("low-stock")}
-                  className={`rounded-full px-2.5 py-1 border transition cursor-pointer ${
-                    activeTab === "low-stock"
-                      ? "bg-amber-400 text-[#1B2021] border-amber-400 font-semibold"
-                      : "bg-amber-500/20 text-amber-100 border-amber-400/40 hover:bg-amber-400/30"
-                  }`}
-                >
-                  Low Stock ({lowStockItems.length})
-                </button>
+                {hasChanges && (
+                  <button
+                    type="button"
+                    onClick={resetDemo}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 cursor-pointer"
+                  >
+                    <RotateCcwIcon className="size-3.5" />
+                    <span>Reset demo</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
+
+          {/* Inline Working Quick Stock Logger */}
+          <AnimatePresence initial={false}>
+            {quickLogOpen && (
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                className="rounded-2xl border border-[#DFCFD4] bg-white p-3.5 sm:p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-[#1B2021]">
+                    Quick Stock Entry —{" "}
+                    <span className="font-mono text-[#89023E]">
+                      {selectedQuickItem.qty} on hand
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setQuickLogOpen(false)}
+                    aria-label="Close quick stock entry"
+                    className="rounded-lg p-1 text-[#686D7A] hover:bg-[#FAF3F5] hover:text-[#1B2021] cursor-pointer"
+                  >
+                    <XIcon className="size-4" />
+                  </button>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+                  <label className="sr-only" htmlFor="demo-sku-select">
+                    Choose product
+                  </label>
+                  <select
+                    id="demo-sku-select"
+                    value={selectedSku}
+                    onChange={(e) => setSelectedSku(e.target.value)}
+                    className="flex-1 rounded-xl border border-[#EDE1E4] bg-[#FDF9FA] px-3 py-2 text-xs font-medium text-[#1B2021]"
+                  >
+                    {products.map((item) => (
+                      <option key={item.sku} value={item.sku}>
+                        {item.name} ({item.sku} · {item.qty} on hand)
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => logMovement(selectedSku, "IN", 25)}
+                      className="rounded-full bg-[#0D9468] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0B7A55] cursor-pointer"
+                    >
+                      Receive +25
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => logMovement(selectedSku, "OUT", 10)}
+                      className="rounded-full bg-[#1B2021] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#30343F] cursor-pointer"
+                    >
+                      Dispatch -10
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        logMovement(
+                          selectedSku,
+                          "OUT",
+                          selectedQuickItem.qty + 20,
+                        )
+                      }
+                      className="rounded-full border border-[#F3C6D4] bg-[#FFF0F2] px-3.5 py-2 text-xs font-semibold text-[#89023E] transition hover:bg-[#89023E] hover:text-white cursor-pointer"
+                    >
+                      Try Oversell
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Oversell Protection Live Feedback Banner */}
+          <AnimatePresence initial={false}>
+            {blockedNotice && (
+              <motion.div
+                role="alert"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                className="rounded-xl border border-[#F3C6D4] bg-[#FFF0F2] px-3.5 py-2.5 flex items-start justify-between gap-3"
+              >
+                <div className="flex items-start gap-2.5 text-xs text-[#89023E]">
+                  <ShieldAlertIcon className="size-4 shrink-0 mt-0.5" />
+                  <span className="font-medium leading-snug">
+                    {blockedNotice}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBlockedNotice(null)}
+                  aria-label="Dismiss oversell alert"
+                  className="rounded-md p-0.5 text-[#89023E] hover:bg-[#89023E]/10 cursor-pointer"
+                >
+                  <XIcon className="size-3.5" />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Interactive View Switch */}
           <AnimatePresence mode="wait">
@@ -398,36 +575,36 @@ export function HeroDashboardDemo() {
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
                 className="space-y-4"
               >
-                {/* 4 KPI Mini Cards matching actual SectionCards */}
+                {/* 4 KPI Mini Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
                   <div className="relative overflow-hidden rounded-xl border border-[#EDE1E4] bg-white p-3">
                     <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#89023E] to-[#EA638C]" />
-                    <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#686D7A]">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#686D7A]">
                       <span>Products</span>
                       <BoxesIcon className="size-3.5 text-[#89023E]" />
                     </div>
                     <div className="mt-2 font-heading text-xl font-semibold tracking-tight text-[#1B2021] tabular-nums">
                       1,428
                     </div>
-                    <div className="mt-1 text-[10px] text-[#0D9468] font-medium">
+                    <div className="mt-1 text-xs text-[#0D9468] font-medium">
                       +12% this month
                     </div>
                   </div>
 
                   <div className="relative overflow-hidden rounded-xl border border-[#EDE1E4] bg-white p-3">
                     <span className="absolute inset-x-0 top-0 h-[2px] bg-[#0D9468]" />
-                    <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#686D7A]">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#686D7A]">
                       <span>Stock Units</span>
                       <LayersIcon className="size-3.5 text-[#0D9468]" />
                     </div>
                     <div className="mt-2 font-heading text-xl font-semibold tracking-tight text-[#1B2021] tabular-nums">
                       {totalUnits.toLocaleString()}
                     </div>
-                    <div className="mt-1 text-[10px] text-[#686D7A]">
-                      +1,250 received
+                    <div className="mt-1 text-xs text-[#686D7A] tabular-nums">
+                      +{(1250 + deltaIn).toLocaleString()} received
                     </div>
                   </div>
 
@@ -447,7 +624,7 @@ export function HeroDashboardDemo() {
                           : "bg-[#0D9468]"
                       }`}
                     />
-                    <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#686D7A]">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#686D7A]">
                       <span>Low Stock</span>
                       <AlertTriangleIcon
                         className={`size-3.5 ${
@@ -460,49 +637,58 @@ export function HeroDashboardDemo() {
                     <div className="mt-2 font-heading text-xl font-semibold tracking-tight text-[#1B2021] tabular-nums">
                       {lowStockItems.length}
                     </div>
-                    <div className="mt-1 text-[10px] text-amber-700 font-medium">
+                    <div
+                      className={`mt-1 text-xs font-medium ${
+                        lowStockItems.length > 0
+                          ? "text-amber-700"
+                          : "text-[#0D9468]"
+                      }`}
+                    >
                       {lowStockItems.length > 0
-                        ? "Tap to restock →"
+                        ? "Tap to restock"
                         : "All levels safe"}
                     </div>
                   </button>
 
                   {/* Signature Dark Obsidian Turnover Card */}
                   <div className="relative overflow-hidden rounded-xl border border-[#30343F] bg-[#1B2021] p-3 text-white">
-                    <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
                       <span>Turnover</span>
                       <ActivityIcon className="size-3.5 text-[#EA638C]" />
                     </div>
                     <div className="mt-2 font-heading text-xl font-semibold tracking-tight text-white tabular-nums">
                       4.20x
                     </div>
-                    <div className="mt-1 text-[10px] text-[#FFD9DA]">
+                    <div className="mt-1 text-xs text-[#FFD9DA]">
                       Healthy pace
                     </div>
                   </div>
                 </div>
 
-                {/* Stock Flow Chart + Recent Activity Split */}
+                {/* Stock Flow Chart + Live Recent Activity Split */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
                   {/* Interactive Dual-Curve Stock Flow Card */}
                   <div className="lg:col-span-7 rounded-2xl border border-[#EDE1E4] bg-white p-3.5 sm:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                       <div>
-                        <div className="font-heading text-xs sm:text-sm font-semibold text-[#1B2021]">
+                        <div className="font-heading text-sm font-semibold text-[#1B2021]">
                           Stock Flow Activity
                         </div>
-                        <div className="mt-1 flex items-center gap-2 text-[10px] font-semibold tabular-nums">
+                        <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs font-semibold tabular-nums">
                           <span className="text-[#0D9468]">
-                            {flow.inTotal} In
+                            +{flowIn.toLocaleString()} In
                           </span>
                           <span className="text-[#89023E]">
-                            {flow.outTotal} Out
+                            -{flowOut.toLocaleString()} Out
                           </span>
-                          <span className="text-[#686D7A]">Net {flow.net}</span>
+                          <span className="text-[#686D7A]">
+                            Net {flowNet >= 0 ? "+" : ""}
+                            {flowNet.toLocaleString()}
+                          </span>
                         </div>
                       </div>
 
-                      <div className="inline-flex rounded-full bg-[#FAF3F5] border border-[#EDE1E4] p-0.5 text-[10px] font-semibold">
+                      <div className="inline-flex rounded-full bg-[#FAF3F5] border border-[#EDE1E4] p-0.5 text-xs font-semibold">
                         {(["7d", "30d"] as const).map((r) => (
                           <button
                             key={r}
@@ -613,19 +799,23 @@ export function HeroDashboardDemo() {
                     </svg>
                   </div>
 
-                  {/* Mini Recent Activity Feed */}
+                  {/* Live Recent Activity Feed */}
                   <div className="lg:col-span-5 rounded-2xl border border-[#EDE1E4] bg-white p-3.5 sm:p-4 flex flex-col justify-between">
                     <div className="flex items-center justify-between mb-2.5">
-                      <span className="font-heading text-xs sm:text-sm font-semibold text-[#1B2021]">
+                      <span className="font-heading text-sm font-semibold text-[#1B2021]">
                         Recent Activity
                       </span>
-                      <span className="text-[10px] font-medium text-[#0D9468]">
-                        Live
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("activity")}
+                        className="text-xs font-semibold text-[#89023E] hover:underline cursor-pointer"
+                      >
+                        View all
+                      </button>
                     </div>
 
                     <div className="divide-y divide-[#F2E7EA]">
-                      {RECENT_ACTIVITY.map((entry) => {
+                      {activity.slice(0, 3).map((entry) => {
                         const isIn = entry.type === "IN";
                         return (
                           <div
@@ -647,16 +837,16 @@ export function HeroDashboardDemo() {
                                 )}
                               </span>
                               <div className="min-w-0">
-                                <div className="text-[11px] font-medium text-[#1B2021] truncate">
+                                <div className="text-xs font-medium text-[#1B2021] truncate">
                                   {entry.product}
                                 </div>
-                                <div className="text-[10px] text-[#686D7A] truncate">
+                                <div className="text-xs text-[#686D7A] truncate">
                                   {entry.user} &middot; {entry.time}
                                 </div>
                               </div>
                             </div>
                             <span
-                              className={`font-mono text-[11px] font-semibold tabular-nums shrink-0 ${
+                              className={`font-mono text-xs font-semibold tabular-nums shrink-0 ${
                                 isIn ? "text-[#0D9468]" : "text-[#89023E]"
                               }`}
                             >
@@ -677,19 +867,17 @@ export function HeroDashboardDemo() {
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
                 className="rounded-2xl border border-[#EDE1E4] bg-white overflow-hidden"
               >
-                <div className="grid grid-cols-12 gap-2 px-4 py-2.5 bg-[#FAF3F5] border-b border-[#EDE1E4] text-[10px] font-semibold uppercase tracking-wider text-[#686D7A]">
+                <div className="grid grid-cols-12 gap-2 px-4 py-2.5 bg-[#FAF3F5] border-b border-[#EDE1E4] text-xs font-semibold text-[#686D7A]">
                   <span className="col-span-6 sm:col-span-5">Product</span>
-                  <span className="hidden sm:block sm:col-span-3">
+                  <span className="hidden sm:block sm:col-span-2">
                     Supplier
                   </span>
-                  <span className="col-span-3 sm:col-span-2 text-right">
-                    On Hand
-                  </span>
-                  <span className="col-span-3 sm:col-span-2 text-right">
-                    Action
+                  <span className="col-span-2 text-right">On Hand</span>
+                  <span className="col-span-4 sm:col-span-3 text-right">
+                    Stock Action
                   </span>
                 </div>
                 <div className="divide-y divide-[#F2E7EA]">
@@ -705,19 +893,19 @@ export function HeroDashboardDemo() {
                           <div className="font-medium text-[#1B2021] truncate">
                             {item.name}
                           </div>
-                          <div className="font-mono text-[10px] text-[#686D7A]">
+                          <div className="font-mono text-xs text-[#686D7A] truncate">
                             {item.sku} &middot; {item.category}
                           </div>
                         </div>
-                        <span className="hidden sm:block sm:col-span-3 text-[#4B505E] truncate">
+                        <span className="hidden sm:block sm:col-span-2 text-[#4B505E] truncate">
                           {item.supplier}
                         </span>
-                        <div className="col-span-3 sm:col-span-2 text-right">
+                        <div className="col-span-2 text-right">
                           <span className="font-mono font-semibold tabular-nums text-[#1B2021]">
                             {item.qty}
                           </span>
                           <span
-                            className={`ml-1.5 hidden xl:inline-block rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${
+                            className={`ml-1.5 hidden xl:inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
                               isOut
                                 ? "bg-rose-50 text-rose-700"
                                 : isLow
@@ -728,13 +916,20 @@ export function HeroDashboardDemo() {
                             {isOut ? "Out" : isLow ? "Low" : "OK"}
                           </span>
                         </div>
-                        <div className="col-span-3 sm:col-span-2 flex justify-end">
+                        <div className="col-span-4 sm:col-span-3 flex justify-end gap-1.5">
                           <button
                             type="button"
-                            onClick={() => restockProduct(item.sku)}
-                            className="rounded-full bg-[#FAF3F5] border border-[#EDE1E4] px-2.5 py-1 text-[10px] font-semibold text-[#89023E] transition hover:bg-[#89023E] hover:text-white hover:border-[#89023E] cursor-pointer"
+                            onClick={() => logMovement(item.sku, "IN", 25)}
+                            className="rounded-full bg-[#FAF3F5] border border-[#EDE1E4] px-2.5 py-1 text-xs font-semibold text-[#0D9468] transition hover:bg-[#0D9468] hover:text-white hover:border-[#0D9468] cursor-pointer"
                           >
-                            +25 In
+                            +25
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => logMovement(item.sku, "OUT", 10)}
+                            className="rounded-full bg-[#FAF3F5] border border-[#EDE1E4] px-2.5 py-1 text-xs font-semibold text-[#89023E] transition hover:bg-[#89023E] hover:text-white hover:border-[#89023E] cursor-pointer"
+                          >
+                            -10
                           </button>
                         </div>
                       </div>
@@ -750,21 +945,29 @@ export function HeroDashboardDemo() {
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
                 className="rounded-2xl border border-[#EDE1E4] bg-white overflow-hidden"
               >
                 {lowStockItems.length === 0 ? (
-                  <div className="py-12 px-4 text-center">
+                  <div className="py-10 px-4 text-center">
                     <div className="mx-auto size-10 rounded-full bg-emerald-50 text-[#0D9468] flex items-center justify-center mb-2.5">
                       <CheckCircle2Icon className="size-5" />
                     </div>
                     <div className="font-heading text-sm font-semibold text-[#1B2021]">
                       Every item is above its reorder level
                     </div>
-                    <p className="mt-1 text-xs text-[#686D7A]">
-                      You restocked the demo queue. Switch back to Overview to
-                      see updated totals.
+                    <p className="mt-1 text-xs text-[#686D7A] max-w-sm mx-auto">
+                      Your restocks are recorded in Stock History and Dashboard
+                      totals.
                     </p>
+                    <button
+                      type="button"
+                      onClick={resetDemo}
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#EDE1E4] bg-[#FAF3F5] px-4 py-1.5 text-xs font-semibold text-[#1B2021] transition hover:border-[#89023E] hover:text-[#89023E] cursor-pointer"
+                    >
+                      <RotateCcwIcon className="size-3.5" />
+                      <span>Reset demo queue</span>
+                    </button>
                   </div>
                 ) : (
                   <div className="divide-y divide-[#F2E7EA]">
@@ -779,7 +982,7 @@ export function HeroDashboardDemo() {
                               {item.name}
                             </span>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold shrink-0 ${
+                              className={`rounded-full px-2 py-0.5 text-xs font-semibold shrink-0 ${
                                 item.qty === 0
                                   ? "bg-rose-50 text-rose-700"
                                   : "bg-amber-50 text-amber-800"
@@ -788,7 +991,7 @@ export function HeroDashboardDemo() {
                               {item.qty === 0 ? "Out of Stock" : "Low Stock"}
                             </span>
                           </div>
-                          <div className="mt-0.5 text-[11px] text-[#686D7A]">
+                          <div className="mt-0.5 text-xs text-[#686D7A]">
                             {item.sku} &middot; {item.qty} left (reorder at{" "}
                             {item.reorder}) &middot; {item.supplier}
                           </div>
@@ -796,7 +999,7 @@ export function HeroDashboardDemo() {
 
                         <button
                           type="button"
-                          onClick={() => restockProduct(item.sku)}
+                          onClick={() => logMovement(item.sku, "IN", 25)}
                           className="shrink-0 rounded-full bg-[#1B2021] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#89023E] cursor-pointer"
                         >
                           Receive +25 Units
@@ -805,6 +1008,65 @@ export function HeroDashboardDemo() {
                     ))}
                   </div>
                 )}
+              </motion.div>
+            )}
+
+            {activeTab === "activity" && (
+              <motion.div
+                key="activity"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                className="rounded-2xl border border-[#EDE1E4] bg-white overflow-hidden"
+              >
+                <div className="px-4 py-2.5 bg-[#FAF3F5] border-b border-[#EDE1E4] flex items-center justify-between text-xs font-semibold text-[#686D7A]">
+                  <span>Stock Movement Log</span>
+                  <span>{activity.length} entries</span>
+                </div>
+                <div className="divide-y divide-[#F2E7EA] max-h-[260px] overflow-y-auto">
+                  {activity.map((entry) => {
+                    const isIn = entry.type === "IN";
+                    return (
+                      <div
+                        key={entry.id}
+                        className="px-4 py-3 flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`size-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              isIn
+                                ? "bg-emerald-50 text-[#0D9468]"
+                                : "bg-[#FFF0F2] text-[#89023E]"
+                            }`}
+                          >
+                            {isIn ? (
+                              <ArrowDownLeftIcon className="size-4" />
+                            ) : (
+                              <ArrowUpRightIcon className="size-4" />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="font-medium text-[#1B2021] truncate">
+                              {entry.product}
+                            </div>
+                            <div className="text-xs text-[#686D7A] truncate">
+                              {entry.sku} &middot; Logged by {entry.user}{" "}
+                              &middot; {entry.time}
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          className={`font-mono font-semibold tabular-nums shrink-0 ${
+                            isIn ? "text-[#0D9468]" : "text-[#89023E]"
+                          }`}
+                        >
+                          {isIn ? `+${entry.qty}` : `-${entry.qty}`}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

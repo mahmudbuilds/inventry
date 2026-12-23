@@ -11,28 +11,28 @@ import {
 
 const FAQS = [
   {
+    q: "Is Inventry free to start? Do I need a credit card?",
+    a: "Yes. You can create your company workspace for free with no credit card required. Your workspace starts with full access to products, categories, suppliers, stock history, analytics, and team roles.",
+  },
+  {
     q: "How does Inventry stop negative stock and overselling?",
-    a: "Every time someone logs a dispatch, Inventry checks what is actually on hand. If the number entered is higher than your available stock, it blocks the entry so your count never goes below zero.",
+    a: "Every time someone logs an outgoing order, Inventry checks what is actually on hand before saving. If the quantity entered is higher than your available count, it blocks the entry so stock never drops below zero.",
   },
   {
-    q: "How do low-stock alerts work?",
-    a: "Each product has its own reorder level. Once stock drops to or below that number, the product shows up on your dashboard and on the Low-Stock page so you can restock in time.",
+    q: "Can my store or warehouse staff log stock from a phone?",
+    a: "Yes. Inventry runs right in your desktop or mobile browser with a dedicated mobile navigation bar, so staff on the shop floor or in the backroom can check counts and log Stock In or Stock Out without walking back to a desk.",
   },
   {
-    q: "What stock changes can we record?",
-    a: "You can log Stock In for supplier deliveries and Stock Out for outgoing orders. Each entry saves the product, quantity, time, optional note, and the team member who logged it.",
+    q: "How do low-stock alerts and supplier links work?",
+    a: "Each product has its own reorder level. Once stock drops to or below that number, the product appears on your dashboard and Low-Stock page alongside its linked supplier email and phone number so you can reorder right away.",
   },
   {
-    q: "Can we organize products by category and supplier?",
-    a: "Yes. Set up categories and supplier profiles with contact emails and phone numbers, then link them to each product. Category summaries show total units and average price at a glance.",
-  },
-  {
-    q: "Can more than one person use our company account?",
-    a: "Yes. Whoever signs up first starts as the Company Admin and can add staff from User Management. You can assign Admin or Staff roles and ask new staff to set their own password on first sign-in.",
+    q: "Can more than one person use our company workspace?",
+    a: "Yes. Whoever signs up first starts as the Company Admin and can add staff from User Management. You can assign Admin or Staff roles, require a fresh password on first sign-in, and see who logged every stock change.",
   },
   {
     q: "Who can see our company's inventory?",
-    a: "Only your team. Every business gets its own separate workspace, so your products, suppliers, and stock history are never visible to any other company.",
+    a: "Only your team. Every business gets its own private workspace, so your products, suppliers, and stock history are never visible to any other company.",
   },
 ];
 
@@ -57,20 +57,20 @@ export function FaqSection() {
               Common questions
             </h2>
             <p className="mt-4 text-base text-[#4B505E] leading-relaxed">
-              Quick answers on how Inventry keeps stock accurate, handles
-              reorders, and manages team access.
+              Straight answers on pricing, oversell protection, daily mobile
+              use, and team access.
             </p>
             <Link
               href="/signup"
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#1B2021] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#89023E] group"
             >
-              <span>Create your free workspace</span>
+              <span>Create Free Account</span>
               <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-1" />
             </Link>
           </ScrollReveal>
         </div>
 
-        {/* Numbered Hairline Accordion List */}
+        {/* Clean Hairline Accordion List */}
         <div className="lg:col-span-7 border-t border-[#DFCFD4] divide-y divide-[#DFCFD4]">
           {FAQS.map((faq, idx) => {
             const isOpen = openIndex === idx;
@@ -94,14 +94,9 @@ export function FaqSection() {
                   aria-controls={panelId}
                   className="w-full text-left py-5 sm:py-6 flex items-center justify-between gap-4 group cursor-pointer"
                 >
-                  <div className="flex items-baseline gap-4 min-w-0">
-                    <span className="font-mono text-xs font-medium text-[#89023E] shrink-0">
-                      0{idx + 1}
-                    </span>
-                    <span className="font-heading text-base sm:text-lg font-semibold text-[#1B2021] group-hover:text-[#89023E] transition-colors">
-                      {faq.q}
-                    </span>
-                  </div>
+                  <span className="font-heading text-base sm:text-lg font-semibold text-[#1B2021] group-hover:text-[#89023E] transition-colors">
+                    {faq.q}
+                  </span>
                   <motion.span
                     animate={{ rotate: isOpen ? 45 : 0 }}
                     transition={{ type: "spring", stiffness: 320, damping: 24 }}
@@ -127,7 +122,7 @@ export function FaqSection() {
                       transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                       className="overflow-hidden"
                     >
-                      <p className="pb-6 pl-8 pr-6 text-sm sm:text-base text-[#4B505E] leading-relaxed">
+                      <p className="pb-6 pr-8 text-sm sm:text-base text-[#4B505E] leading-relaxed">
                         {faq.a}
                       </p>
                     </motion.div>

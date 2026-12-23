@@ -38,10 +38,10 @@ export function ScrollReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y, filter: "blur(4px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.65, delay, ease: SMOOTH_EASE }}
+      transition={{ duration: 0.6, delay, ease: SMOOTH_EASE }}
       className={className}
     >
       {children}
@@ -96,49 +96,6 @@ export function ScrollParallaxFrame({
       <motion.div
         style={{ y, scale, opacity, rotateX, transformOrigin: "50% 0%" }}
         className={className}
-      >
-        {children}
-      </motion.div>
-    </div>
-  );
-}
-
-interface ParallaxMediaProps {
-  children: ReactNode;
-  className?: string;
-  range?: number;
-}
-
-/**
- * Inner scroll-driven vertical glide for framed photographs.
- */
-export function ParallaxMedia({
-  children,
-  className = "",
-  range = 24,
-}: ParallaxMediaProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 28,
-    restDelta: 0.001,
-  });
-
-  const y = useTransform(smooth, [0, 1], [-range, range]);
-  const scale = useTransform(smooth, [0, 0.5, 1], [1.08, 1.03, 1.08]);
-
-  return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`}>
-      <motion.div
-        style={shouldReduceMotion ? undefined : { y, scale }}
-        className="relative h-full w-full will-change-transform"
       >
         {children}
       </motion.div>

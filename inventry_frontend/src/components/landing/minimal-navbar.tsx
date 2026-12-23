@@ -24,10 +24,8 @@ interface MinimalNavbarProps {
 }
 
 const NAV_LINKS = [
-  { href: "#engine", id: "engine", label: "Simulator" },
+  { href: "#pillars", id: "pillars", label: "Capabilities" },
   { href: "#analytics", id: "analytics", label: "Analytics" },
-  { href: "#pillars", id: "pillars", label: "Reliability" },
-  { href: "#features", id: "features", label: "Features" },
   { href: "#workflow", id: "workflow", label: "How It Works" },
   { href: "#faq", id: "faq", label: "FAQ" },
 ];
@@ -81,9 +79,7 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
           break;
         }
       }
-      if (current) {
-        setActiveSection(current);
-      }
+      setActiveSection(current);
     };
 
     updateActiveSection();
@@ -215,7 +211,7 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
                       : "bg-white text-[#1B2021] hover:bg-[#FFD9DA]"
                   }`}
                 >
-                  <span>Get Started</span>
+                  <span>Create Free Account</span>
                   <ArrowRightIcon className="size-3.5" />
                 </Link>
               </div>
@@ -233,7 +229,7 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
                     : "bg-white text-[#1B2021]"
                 }`}
               >
-                Sign Up
+                Start Free
               </Link>
             )}
             <button
@@ -324,7 +320,7 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
                         : "bg-white text-[#1B2021] hover:bg-[#FFD9DA]"
                     }`}
                   >
-                    <span>Create Account</span>
+                    <span>Create Free Account</span>
                     <ArrowRightIcon className="size-4" />
                   </Link>
                 </>

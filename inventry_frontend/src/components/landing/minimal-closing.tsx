@@ -15,22 +15,24 @@ import logo from "@/assets/logo.png";
 import { SMOOTH_EASE } from "@/components/landing/motion-primitives";
 import { DitherHalftoneBg } from "./dither-halftone-bg";
 
+interface MinimalClosingProps {
+  user: {
+    name?: string;
+    email?: string;
+    role?: string;
+    company?: { name: string };
+  } | null;
+}
+
 const PRODUCT_LINKS = [
-  { href: "#engine", label: "Live Simulator" },
+  { href: "#hero-demo", label: "Live Demo" },
+  { href: "#pillars", label: "Capabilities" },
   { href: "#analytics", label: "Analytics" },
-  { href: "#pillars", label: "Reliability" },
-  { href: "#features", label: "Features" },
   { href: "#workflow", label: "How It Works" },
   { href: "#faq", label: "FAQ" },
 ];
 
-const WORKSPACE_LINKS = [
-  { href: "/signup", label: "Create Account" },
-  { href: "/login", label: "Sign In" },
-  { href: "/dashboard", label: "Open Dashboard" },
-];
-
-export function MinimalClosing() {
+export function MinimalClosing({ user }: MinimalClosingProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -48,6 +50,13 @@ export function MinimalClosing() {
   const ctaY = useTransform(smoothScroll, [0, 1], [34, 0]);
   const ctaScale = useTransform(smoothScroll, [0, 1], [0.95, 1]);
   const ctaOpacity = useTransform(smoothScroll, [0, 0.7], [0.5, 1]);
+
+  const workspaceLinks = user
+    ? [{ href: "/dashboard", label: "Open Dashboard" }]
+    : [
+        { href: "/signup", label: "Create Free Account" },
+        { href: "/login", label: "Sign In" },
+      ];
 
   return (
     <section
@@ -72,25 +81,33 @@ export function MinimalClosing() {
           </h2>
 
           <p className="mt-4 sm:mt-5 text-sm sm:text-lg text-slate-200 max-w-xl mx-auto leading-relaxed">
-            Set up your workspace in a few minutes, invite your staff, and leave
-            manual spreadsheets behind.
+            Set up your company workspace in a few minutes, invite your staff,
+            and leave manual spreadsheets behind.
           </p>
 
           <div className="mt-7 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
             <Link
-              href="/signup"
+              href={user ? "/dashboard" : "/signup"}
               className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_14px_36px_-10px_rgba(234,99,140,0.45)] transition hover:bg-[#FFD9DA] active:scale-[0.98]"
             >
-              <span>Create Free Account</span>
+              <span>{user ? "Open Dashboard" : "Create Free Account"}</span>
               <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
             </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/65 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
-            >
-              <span>Sign In to Dashboard</span>
-            </Link>
+            {!user && (
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/65 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
+              >
+                <span>Sign In</span>
+              </Link>
+            )}
           </div>
+
+          {!user && (
+            <p className="mt-4 text-xs sm:text-sm text-slate-300">
+              Free to start &middot; No credit card required
+            </p>
+          )}
         </motion.div>
 
         {/* Structured Footer — Compact Wrapped Rows on Mobile, 12-Col on Desktop */}
@@ -124,9 +141,9 @@ export function MinimalClosing() {
               </p>
             </div>
 
-            {/* Product Navigation — Wrapped horizontally on mobile */}
+            {/* Product Navigation */}
             <div className="lg:col-span-3">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
                 Product
               </h3>
               <ul className="flex flex-wrap gap-x-4 gap-y-2 lg:block lg:space-y-2.5 text-sm">
@@ -143,13 +160,13 @@ export function MinimalClosing() {
               </ul>
             </div>
 
-            {/* Workspace Links — Wrapped horizontally on mobile */}
+            {/* Workspace Links */}
             <div className="lg:col-span-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
-                Workspace
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
+                Account
               </h3>
               <ul className="flex flex-wrap gap-x-4 gap-y-2 lg:block lg:space-y-2.5 text-sm">
-                {WORKSPACE_LINKS.map((link) => (
+                {workspaceLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
@@ -163,15 +180,15 @@ export function MinimalClosing() {
               </ul>
             </div>
 
-            {/* Operational Assurances — Wrapped horizontally on mobile */}
+            {/* Built-In Assurances */}
             <div className="lg:col-span-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
                 Built In
               </h3>
               <ul className="flex flex-wrap gap-x-4 gap-y-2 lg:block lg:space-y-2.5 text-xs sm:text-sm text-slate-200">
                 <li className="inline-flex lg:flex items-center gap-1.5 lg:gap-2">
                   <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
-                  <span>Live stock sync</span>
+                  <span>Oversell protection</span>
                 </li>
                 <li className="inline-flex lg:flex items-center gap-1.5 lg:gap-2">
                   <span className="size-1.5 rounded-full bg-[#EA638C] shrink-0" />
@@ -185,16 +202,15 @@ export function MinimalClosing() {
             </div>
           </div>
 
-          {/* Bottom Legal & Status Bar */}
+          {/* Bottom Bar — Honest & Calm (No Hardcoded Fake Status Telemetry) */}
           <div className="pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
             <p>
-              &copy; {new Date().getFullYear()} Inventry Inc. All rights
-              reserved.
+              &copy; {new Date().getFullYear()} Inventry. All rights reserved.
             </p>
-            <div className="flex items-center gap-2 text-emerald-300 font-medium">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>All systems online</span>
-            </div>
+            <p className="text-slate-300">
+              Private company workspaces &middot; Built for stores &amp;
+              warehouses
+            </p>
           </div>
         </motion.footer>
       </div>

@@ -32,31 +32,30 @@ interface PillarItem {
   summary: string;
   badge: string;
   details: string[];
-  metrics: { label: string; value: string }[];
   icon: typeof PackageCheckIcon;
   guarantees: { label: string; value: string; highlight?: boolean }[];
 }
 
 const THRESHOLD_PREVIEW_ITEMS = [
   {
-    sku: "SKU-4018",
-    name: "Thermal Shipping Labels (Roll)",
-    qty: 6,
+    sku: "INV-2088",
+    name: "Thermal Shipping Roll (500)",
+    qty: 8,
     reorder: 20,
     status: "Low Stock" as const,
   },
   {
-    sku: "SKU-2190",
-    name: "Corrugated Kraft Mailer Box",
+    sku: "INV-4190",
+    name: "Corrugated Mailer Box (M)",
     qty: 0,
-    reorder: 50,
+    reorder: 40,
     status: "Out of Stock" as const,
   },
   {
-    sku: "SKU-7742",
-    name: "Heavy-Duty Packing Tape",
-    qty: 148,
-    reorder: 30,
+    sku: "INV-3310",
+    name: "Heavy-Duty Pallet Wrap",
+    qty: 192,
+    reorder: 35,
     status: "Healthy" as const,
   },
 ];
@@ -94,15 +93,10 @@ const PILLARS_DATA: PillarItem[] = [
       "When two people update the same product at once, Inventry applies each change in order so your stock never drops below zero.",
     badge: "Oversell Protection",
     icon: PackageCheckIcon,
-    metrics: [
-      { label: "Overselling", value: "0.00%" },
-      { label: "Stock Checks", value: "Instant" },
-      { label: "Accuracy", value: "99.9%" },
-    ],
     guarantees: [
-      { label: "Stock accuracy", value: "Verified", highlight: true },
+      { label: "Stock checks", value: "Before saving", highlight: true },
       { label: "Negative balances", value: "Blocked" },
-      { label: "Movement log", value: "Full history" },
+      { label: "Stock history", value: "Every change logged" },
     ],
     details: [
       "Outbound orders check available stock before saving so nothing gets oversold.",
@@ -118,14 +112,9 @@ const PILLARS_DATA: PillarItem[] = [
       "Pick a reorder level for each product. As soon as your count hits that number, Inventry flags it on your dashboard and low-stock page.",
     badge: "Early Reorder Alerts",
     icon: AlertTriangleIcon,
-    metrics: [
-      { label: "Level Checks", value: "Automatic" },
-      { label: "Alert Timing", value: "Immediate" },
-      { label: "Trend History", value: "30 Days" },
-    ],
     guarantees: [
-      { label: "Reorder warnings", value: "Real-time", highlight: true },
-      { label: "Monitoring", value: "Always on" },
+      { label: "Reorder warnings", value: "Automatic", highlight: true },
+      { label: "Per-SKU thresholds", value: "Custom" },
       { label: "Supplier details", value: "Linked per item" },
     ],
     details: [
@@ -142,15 +131,10 @@ const PILLARS_DATA: PillarItem[] = [
       "Your company gets its own separate workspace. Admins handle settings and staff accounts, while staff focus on products and daily stock.",
     badge: "Private Workspace",
     icon: ShieldCheckIcon,
-    metrics: [
-      { label: "Workspace Privacy", value: "100%" },
-      { label: "Team Roles", value: "Admin & Staff" },
-      { label: "Accounts", value: "Protected" },
-    ],
     guarantees: [
-      { label: "Company data", value: "Private", highlight: true },
-      { label: "Role permissions", value: "Admin & Staff" },
-      { label: "Sign-in protection", value: "Enabled" },
+      { label: "Company data", value: "Isolated", highlight: true },
+      { label: "Team roles", value: "Admin & Staff" },
+      { label: "First sign-in", value: "Password reset option" },
     ],
     details: [
       "Products, suppliers, and stock logs stay private to your business.",
@@ -162,14 +146,34 @@ const PILLARS_DATA: PillarItem[] = [
 
 function OversellProtectionVisual() {
   const [step, setStep] = useState<0 | 1 | 2>(2);
+  const timersRef = useRef<number[]>([]);
   const shouldReduceMotion = useReducedMotion();
+
+  const clearTimers = () => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      for (const id of timersRef.current) {
+        window.clearTimeout(id);
+      }
+      timersRef.current = [];
+    };
+  }, []);
 
   const stockCount = step === 0 ? 14 : 4;
 
   const replay = () => {
+    clearTimers();
     setStep(0);
-    window.setTimeout(() => setStep(1), 450);
-    window.setTimeout(() => setStep(2), 1150);
+    timersRef.current.push(
+      window.setTimeout(() => setStep(1), 450),
+      window.setTimeout(() => setStep(2), 1150),
+    );
   };
 
   return (
@@ -177,18 +181,18 @@ function OversellProtectionVisual() {
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-[#EDE1E4] bg-white text-xs">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-semibold text-[#1B2021] truncate">
-            Stock Out Check &middot; SKU-4018
+            Stock Out Check &middot; INV-2088
           </span>
-          <span className="rounded-full bg-[#FAF3F5] border border-[#EDE1E4] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1B2021] tabular-nums">
+          <span className="rounded-full bg-[#FAF3F5] border border-[#EDE1E4] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#1B2021] tabular-nums">
             {stockCount} left
           </span>
         </div>
         <button
           type="button"
           onClick={replay}
-          className="inline-flex items-center gap-1 rounded-full border border-[#EDE1E4] bg-[#FDF9FA] px-2.5 py-1 text-[11px] font-semibold text-[#89023E] transition hover:bg-[#89023E] hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-full border border-[#EDE1E4] bg-[#FDF9FA] px-3 py-1 text-xs font-semibold text-[#89023E] transition hover:bg-[#89023E] hover:text-white cursor-pointer"
         >
-          <RotateCcwIcon className="size-3" />
+          <RotateCcwIcon className="size-3.5" />
           <span>Replay check</span>
         </button>
       </div>
@@ -207,12 +211,12 @@ function OversellProtectionVisual() {
               <div className="text-xs sm:text-sm font-semibold text-[#1B2021]">
                 Order #8421 &middot; Dispatch 10 units
               </div>
-              <div className="text-[11px] text-[#686D7A]">
+              <div className="text-xs text-[#686D7A]">
                 14 available &rarr; updated cleanly to 4 left
               </div>
             </div>
           </div>
-          <span className="self-start sm:self-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0D9468] shrink-0">
+          <span className="self-start sm:self-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#0D9468] shrink-0">
             {step >= 1 ? "Saved (-10)" : "Checking..."}
           </span>
         </motion.div>
@@ -233,12 +237,12 @@ function OversellProtectionVisual() {
               <div className="text-xs sm:text-sm font-semibold text-[#1B2021]">
                 Order #8422 &middot; Dispatch 8 units
               </div>
-              <div className="text-[11px] text-[#89023E]">
+              <div className="text-xs text-[#89023E]">
                 Only 4 left on shelf. Stopped before stock hit -4.
               </div>
             </div>
           </div>
-          <span className="self-start sm:self-center rounded-full bg-[#89023E] px-2.5 py-0.5 text-[11px] font-semibold text-white shrink-0">
+          <span className="self-start sm:self-center rounded-full bg-[#89023E] px-2.5 py-0.5 text-xs font-semibold text-white shrink-0">
             {step >= 2 ? "Blocked" : "Queued"}
           </span>
         </motion.div>
@@ -377,7 +381,7 @@ function WorkspaceRolesVisual() {
                   {member.name}
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                     member.role === "Admin"
                       ? "bg-[#1B2021] text-white"
                       : "bg-white border border-[#EDE1E4] text-[#4B505E]"
@@ -386,7 +390,7 @@ function WorkspaceRolesVisual() {
                   {member.role}
                 </span>
               </div>
-              <div className="mt-0.5 text-[11px] text-[#686D7A] truncate">
+              <div className="mt-0.5 text-xs text-[#686D7A] truncate">
                 {member.email} &middot; {member.status}
               </div>
             </div>
@@ -395,7 +399,7 @@ function WorkspaceRolesVisual() {
               {member.permissions.map((perm) => (
                 <span
                   key={perm}
-                  className="rounded-md bg-white border border-[#EDE1E4] px-2 py-0.5 text-[10px] font-medium text-[#30343F]"
+                  className="rounded-md bg-white border border-[#EDE1E4] px-2 py-0.5 text-xs font-medium text-[#30343F]"
                 >
                   {perm}
                 </span>
@@ -433,12 +437,10 @@ function PillarCard({
     <motion.article
       id={`pillar-${pillar.id}`}
       ref={cardRef}
-      initial={
-        shouldReduceMotion ? false : { opacity: 0, y: 26, filter: "blur(4px)" }
-      }
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.65, ease: SMOOTH_EASE }}
+      transition={{ duration: 0.6, ease: SMOOTH_EASE }}
       className={`scroll-mt-28 lg:scroll-mt-32 rounded-2xl sm:rounded-3xl border bg-white p-6 sm:p-8 lg:p-10 transition-all duration-300 ${
         isActive
           ? "border-[#89023E]/35 shadow-[0_20px_50px_-24px_rgba(27,32,33,0.14)]"
@@ -479,20 +481,6 @@ function PillarCard({
       ) : (
         <WorkspaceRolesVisual />
       )}
-
-      {/* Metrics Strip */}
-      <div className="mt-6 grid grid-cols-3 divide-x divide-[#EDE1E4] rounded-xl bg-[#FAF3F5] border border-[#EDE1E4]">
-        {pillar.metrics.map((m) => (
-          <div key={m.label} className="p-3.5 sm:p-4 text-center sm:text-left">
-            <div className="font-heading text-lg sm:text-xl font-bold text-[#1B2021] tabular-nums">
-              {m.value}
-            </div>
-            <div className="text-[11px] sm:text-xs text-[#686D7A] mt-0.5">
-              {m.label}
-            </div>
-          </div>
-        ))}
-      </div>
 
       {/* Key Details */}
       <ul className="mt-6 pt-5 border-t border-[#F2E7EA] space-y-2.5">

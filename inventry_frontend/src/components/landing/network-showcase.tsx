@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  AlertTriangleIcon,
   BarChart3Icon,
   LayersIcon,
   TrendingUpIcon,
+  TruckIcon,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import {
   ScrollParallaxFrame,
   ScrollReveal,
@@ -20,7 +20,10 @@ interface BarPoint {
   out: number;
 }
 
-const FLOW_DATASETS: Record<"7d" | "14d" | "30d", BarPoint[]> = {
+const RANGES = ["7d", "14d", "30d"] as const;
+type RangeKey = (typeof RANGES)[number];
+
+const FLOW_DATASETS: Record<RangeKey, BarPoint[]> = {
   "7d": [
     { label: "Mon", in: 72, out: 48 },
     { label: "Tue", in: 44, out: 62 },
@@ -47,17 +50,15 @@ const FLOW_DATASETS: Record<"7d" | "14d" | "30d", BarPoint[]> = {
     { label: "Day 14", in: 120, out: 80 },
   ],
   "30d": [
-    { label: "Wk 1a", in: 145, out: 112 },
-    { label: "Wk 1b", in: 184, out: 138 },
-    { label: "Wk 1c", in: 132, out: 164 },
-    { label: "Wk 2a", in: 218, out: 146 },
-    { label: "Wk 2b", in: 166, out: 192 },
-    { label: "Wk 2c", in: 240, out: 158 },
-    { label: "Wk 3a", in: 128, out: 174 },
-    { label: "Wk 3b", in: 210, out: 196 },
-    { label: "Wk 3c", in: 256, out: 172 },
-    { label: "Wk 4a", in: 188, out: 214 },
-    { label: "Wk 4b", in: 226, out: 168 },
+    { label: "Day 3", in: 145, out: 112 },
+    { label: "Day 6", in: 184, out: 138 },
+    { label: "Day 9", in: 132, out: 164 },
+    { label: "Day 12", in: 218, out: 146 },
+    { label: "Day 15", in: 166, out: 192 },
+    { label: "Day 18", in: 240, out: 158 },
+    { label: "Day 21", in: 128, out: 174 },
+    { label: "Day 24", in: 210, out: 196 },
+    { label: "Day 27", in: 256, out: 172 },
     { label: "Today", in: 274, out: 186 },
   ],
 };
@@ -66,35 +67,38 @@ const ANALYTICS_MODULES = [
   {
     id: "stock-flow",
     name: "30-Day Stock Flow",
-    description: "See incoming deliveries next to outgoing orders day by day.",
-    icon: BarChart3Icon,
-  },
-  {
-    id: "low-stock",
-    name: "Low-Stock Alerts",
     description:
-      "Items that hit their reorder point show up right away so you can restock before they sell out.",
-    icon: AlertTriangleIcon,
+      "Compare incoming deliveries against outgoing orders day by day.",
+    icon: BarChart3Icon,
   },
   {
     id: "turnover",
     name: "Stock Turnover",
     description:
-      "Check how fast products sell compared to what is sitting on your shelves.",
+      "Spot fast movers and slow shelves by comparing sales pace to stock on hand.",
     icon: TrendingUpIcon,
   },
   {
     id: "categories",
-    name: "Category & Supplier Totals",
+    name: "Category Summaries",
     description:
-      "View unit counts and average unit prices grouped by category or supplier.",
+      "See total unit counts and average unit prices grouped cleanly by category.",
     icon: LayersIcon,
+  },
+  {
+    id: "suppliers",
+    name: "Supplier Directory",
+    description:
+      "Keep supplier contacts linked to every SKU so reorders take one click.",
+    icon: TruckIcon,
   },
 ];
 
 export function NetworkShowcase() {
-  const [range, setRange] = useState<"7d" | "14d" | "30d">("14d");
+  const [range, setRange] = useState<RangeKey>("7d");
   const [activeBarIdx, setActiveBarIdx] = useState<number | null>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
+  const chartInView = useInView(chartRef, { once: true, amount: 0.25 });
   const shouldReduceMotion = useReducedMotion();
 
   const bars = FLOW_DATASETS[range];
@@ -108,10 +112,27 @@ export function NetworkShowcase() {
   const maxBarValue =
     Math.max(...bars.map((b) => Math.max(b.in, b.out)), 100) * 1.1;
 
+  const handleTabKeyDown = (
+    e: KeyboardEvent<HTMLButtonElement>,
+    idx: number,
+  ) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const nextIdx =
+      e.key === "ArrowRight"
+        ? (idx + 1) % RANGES.length
+        : (idx - 1 + RANGES.length) % RANGES.length;
+    const nextKey = RANGES[nextIdx];
+    setRange(nextKey);
+    setActiveBarIdx(null);
+    const nextTab = document.getElementById(`analytics-tab-${nextKey}`);
+    nextTab?.focus();
+  };
+
   return (
     <section
       id="analytics"
-      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-white border-y border-[#EDE1E4]"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-white border-b border-[#EDE1E4]"
     >
       <div className="max-w-6xl mx-auto">
         {/* Header Row */}
@@ -127,26 +148,30 @@ export function NetworkShowcase() {
             </p>
           </ScrollReveal>
 
-          {/* Range Switcher with Smooth Sliding Pill */}
+          {/* Range Switcher with Full ARIA Tablist Pattern */}
           <ScrollReveal delay={0.1} className="self-start lg:self-auto">
             <div
               role="tablist"
               aria-label="Preview time range"
               className="inline-flex rounded-full border border-[#EDE1E4] bg-[#FDF9FA] p-1 text-xs font-semibold"
             >
-              {(["7d", "14d", "30d"] as const).map((key) => {
+              {RANGES.map((key, idx) => {
                 const active = range === key;
                 return (
                   <button
                     key={key}
+                    id={`analytics-tab-${key}`}
                     type="button"
                     role="tab"
+                    tabIndex={active ? 0 : -1}
                     aria-selected={active}
+                    aria-controls="analytics-chart-panel"
                     onClick={() => {
                       setRange(key);
                       setActiveBarIdx(null);
                     }}
-                    className={`relative rounded-full px-3.5 py-1.5 transition-colors cursor-pointer ${
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className={`relative rounded-full px-3.5 py-2 transition-colors cursor-pointer ${
                       active
                         ? "text-white"
                         : "text-[#4B505E] hover:text-[#1B2021]"
@@ -180,15 +205,20 @@ export function NetworkShowcase() {
         {/* Scroll-Driven Chart & Hairline Module Frame */}
         <ScrollParallaxFrame>
           <div className="rounded-2xl sm:rounded-3xl border border-[#EDE1E4] bg-[#FAF3F5] overflow-hidden">
-            {/* Interactive Chart Header */}
-            <div className="p-5 sm:p-8 bg-white border-b border-[#EDE1E4]">
+            {/* Interactive Chart Panel */}
+            <div
+              id="analytics-chart-panel"
+              role="tabpanel"
+              aria-labelledby={`analytics-tab-${range}`}
+              className="p-5 sm:p-8 bg-white border-b border-[#EDE1E4]"
+            >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                   <h3 className="font-heading text-lg sm:text-xl font-bold text-[#1B2021]">
                     Incoming Restocks vs. Outgoing Dispatches
                   </h3>
                   <p className="text-xs sm:text-sm text-[#686D7A] mt-0.5">
-                    Hover or tap any column to check that day (sample data)
+                    Hover or tap any column to inspect that period (sample data)
                   </p>
                 </div>
 
@@ -219,72 +249,77 @@ export function NetworkShowcase() {
                 </div>
               </div>
 
-              {/* Spring-Animated Interactive Bar Chart */}
-              <div className="h-44 sm:h-52 flex items-end justify-between gap-1.5 sm:gap-2.5 pt-4 px-1 border-b border-[#EDE1E4]">
-                {bars.map((bar, i) => {
-                  const isSelected =
-                    activeBarIdx === i ||
-                    (activeBarIdx === null && i === bars.length - 1);
-                  const inPct = `${(bar.in / maxBarValue) * 100}%`;
-                  const outPct = `${(bar.out / maxBarValue) * 100}%`;
+              {/* Interactive Bar Chart — Touch-Safe Widths with Smooth Horizontal Scroll on Mobile */}
+              <div ref={chartRef} className="overflow-x-auto pb-1 -mx-1 px-1">
+                <div
+                  className="h-44 sm:h-52 flex items-end justify-between gap-2 sm:gap-2.5 pt-4 border-b border-[#EDE1E4]"
+                  style={{
+                    minWidth:
+                      bars.length > 7 ? `${bars.length * 44}px` : undefined,
+                  }}
+                >
+                  {bars.map((bar, i) => {
+                    const isSelected =
+                      activeBarIdx === i ||
+                      (activeBarIdx === null && i === bars.length - 1);
+                    const inPct = `${(bar.in / maxBarValue) * 100}%`;
+                    const outPct = `${(bar.out / maxBarValue) * 100}%`;
+                    const showHeight = shouldReduceMotion || chartInView;
 
-                  return (
-                    <button
-                      key={`${range}-${bar.label}`}
-                      type="button"
-                      onMouseEnter={() => setActiveBarIdx(i)}
-                      onFocus={() => setActiveBarIdx(i)}
-                      onClick={() => setActiveBarIdx(i)}
-                      aria-label={`${bar.label}: ${bar.in} units in, ${bar.out} units out`}
-                      className={`flex-1 flex items-end justify-center gap-0.5 sm:gap-1 h-full rounded-t-md px-0.5 transition-opacity cursor-pointer ${
-                        isSelected
-                          ? "opacity-100"
-                          : "opacity-70 hover:opacity-100"
-                      }`}
-                    >
-                      <motion.div
-                        initial={shouldReduceMotion ? false : { height: 0 }}
-                        whileInView={{ height: inPct }}
-                        animate={{ height: inPct }}
-                        viewport={{ once: true, amount: 0.25 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 180,
-                          damping: 22,
-                          delay: i * 0.025,
-                        }}
-                        className={`w-full rounded-t-sm transition-colors ${
-                          isSelected ? "bg-[#0D9468]" : "bg-[#0D9468]/65"
+                    return (
+                      <button
+                        key={`${range}-${bar.label}`}
+                        type="button"
+                        onMouseEnter={() => setActiveBarIdx(i)}
+                        onFocus={() => setActiveBarIdx(i)}
+                        onClick={() => setActiveBarIdx(i)}
+                        aria-label={`${bar.label}: ${bar.in} units in, ${bar.out} units out`}
+                        className={`flex-1 min-w-[36px] flex items-end justify-center gap-1 h-full rounded-t-md px-0.5 transition-opacity cursor-pointer ${
+                          isSelected
+                            ? "opacity-100"
+                            : "opacity-70 hover:opacity-100"
                         }`}
-                      />
-                      <motion.div
-                        initial={shouldReduceMotion ? false : { height: 0 }}
-                        whileInView={{ height: outPct }}
-                        animate={{ height: outPct }}
-                        viewport={{ once: true, amount: 0.25 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 180,
-                          damping: 22,
-                          delay: i * 0.025 + 0.04,
-                        }}
-                        className={`w-full rounded-t-sm transition-colors ${
-                          isSelected ? "bg-[#89023E]" : "bg-[#89023E]/55"
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
+                      >
+                        <motion.div
+                          initial={shouldReduceMotion ? false : { height: 0 }}
+                          animate={{ height: showHeight ? inPct : 0 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 180,
+                            damping: 22,
+                            delay: i * 0.02,
+                          }}
+                          className={`w-full rounded-t-sm transition-colors ${
+                            isSelected ? "bg-[#0D9468]" : "bg-[#0D9468]/65"
+                          }`}
+                        />
+                        <motion.div
+                          initial={shouldReduceMotion ? false : { height: 0 }}
+                          animate={{ height: showHeight ? outPct : 0 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 180,
+                            damping: 22,
+                            delay: i * 0.02 + 0.03,
+                          }}
+                          className={`w-full rounded-t-sm transition-colors ${
+                            isSelected ? "bg-[#89023E]" : "bg-[#89023E]/55"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="flex justify-between text-[11px] text-[#686D7A] pt-2.5 font-medium">
+              <div className="flex justify-between text-xs text-[#686D7A] pt-2.5 font-medium">
                 <span>{bars[0]?.label}</span>
                 <span>{bars[Math.floor(bars.length / 2)]?.label}</span>
                 <span>{bars[bars.length - 1]?.label}</span>
               </div>
             </div>
 
-            {/* 4 Analytics Capabilities with Staggered Entrance */}
+            {/* 4 Focused Analytics Capabilities */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EDE1E4]">
               {ANALYTICS_MODULES.map((mod, idx) => (
                 <motion.div

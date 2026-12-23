@@ -79,7 +79,7 @@
     sans-serif
   );
   --font-heading: var(
-    --font-heading,
+    --font-sans,
     system-ui,
     -apple-system,
     BlinkMacSystemFont,

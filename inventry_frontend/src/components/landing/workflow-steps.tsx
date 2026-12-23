@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  ArrowRightIcon,
   CheckIcon,
   PlusCircleIcon,
   RefreshCwIcon,
   TrendingUpIcon,
 } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import Link from "next/link";
 import { useRef } from "react";
 import {
   ScrollReveal,
@@ -50,6 +52,15 @@ const STEPS = [
       "Turnover rates show your fastest sellers",
     ],
   },
+];
+
+const INCLUDED_ITEMS = [
+  "No credit card required to sign up",
+  "Private workspace isolated to your company",
+  "Full product catalog, categories & suppliers",
+  "Complete Stock In / Stock Out history",
+  "Admin & Staff accounts with role controls",
+  "Works in desktop and mobile browsers",
 ];
 
 export function WorkflowSteps() {
@@ -98,16 +109,12 @@ export function WorkflowSteps() {
             {STEPS.map((step, idx) => (
               <motion.div
                 key={step.step}
-                initial={
-                  shouldReduceMotion
-                    ? false
-                    : { opacity: 0, y: 26, filter: "blur(4px)" }
-                }
-                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.18 }}
                 transition={{
-                  duration: 0.6,
-                  delay: idx * 0.1,
+                  duration: 0.55,
+                  delay: idx * 0.08,
                   ease: SMOOTH_EASE,
                 }}
                 whileHover={
@@ -157,6 +164,43 @@ export function WorkflowSteps() {
             ))}
           </div>
         </div>
+
+        {/* Transparent Free-to-Start Clarity Band */}
+        <ScrollReveal delay={0.08} className="mt-12 sm:mt-16">
+          <div className="rounded-2xl sm:rounded-3xl border border-[#EDE1E4] bg-white p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5">
+              <h3 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#1B2021]">
+                Free to start. No credit card required.
+              </h3>
+              <p className="mt-3 text-sm sm:text-base text-[#4B505E] leading-relaxed">
+                Open your company workspace right away with full access to
+                inventory tracking, reorder alerts, analytics, and team roles—no
+                sales call or trial lock-in.
+              </p>
+              <Link
+                href="/signup"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#1B2021] px-6 py-3 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#89023E] group"
+              >
+                <span>Create Free Account</span>
+                <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+
+            <ul className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-6 lg:pt-0 lg:pl-8 border-t lg:border-t-0 lg:border-l border-[#F2E7EA]">
+              {INCLUDED_ITEMS.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 text-sm text-[#30343F]"
+                >
+                  <span className="size-5 rounded-full bg-emerald-50 text-[#0D9468] flex items-center justify-center shrink-0 mt-0.5">
+                    <CheckIcon className="size-3" />
+                  </span>
+                  <span className="leading-snug">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

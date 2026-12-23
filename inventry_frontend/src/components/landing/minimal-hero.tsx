@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
 import {
   motion,
   useReducedMotion,
@@ -13,19 +13,6 @@ import { useRef } from "react";
 import { DitherHalftoneBg } from "./dither-halftone-bg";
 import { HeroDashboardDemo } from "./hero-dashboard-demo";
 import { SMOOTH_EASE } from "./motion-primitives";
-
-const HERO_PROOFS = [
-  "No double-selling",
-  "Full movement log",
-  "Low-stock alerts",
-];
-
-const HERO_METRICS = [
-  { value: "99.9%", label: "Stock accuracy", tone: "text-white" },
-  { value: "Instant", label: "Live updates", tone: "text-[#EA638C]" },
-  { value: "Zero", label: "Oversold orders", tone: "text-emerald-400" },
-  { value: "24/7", label: "Reorder checks", tone: "text-white" },
-];
 
 export function MinimalHero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,9 +32,9 @@ export function MinimalHero() {
   // Layered scroll-driven depth transforms
   const yHeading = useTransform(smoothScroll, [0, 1], [0, 64]);
   const opacityHeading = useTransform(smoothScroll, [0, 0.55], [1, 0.25]);
-  const yVisual = useTransform(smoothScroll, [0, 1], [0, -36]);
-  const scaleVisual = useTransform(smoothScroll, [0, 0.75], [0.975, 1.015]);
-  const rotateXVisual = useTransform(smoothScroll, [0, 0.45], [5, 0]);
+  const yVisual = useTransform(smoothScroll, [0, 1], [0, -32]);
+  const scaleVisual = useTransform(smoothScroll, [0, 0.75], [0.98, 1.01]);
+  const rotateXVisual = useTransform(smoothScroll, [0, 0.45], [4, 0]);
 
   return (
     <section
@@ -92,15 +79,11 @@ export function MinimalHero() {
           </h1>
 
           <motion.p
-            initial={
-              shouldReduceMotion
-                ? false
-                : { opacity: 0, y: 16, filter: "blur(4px)" }
-            }
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.7,
-              delay: 0.2,
+              duration: 0.65,
+              delay: 0.18,
               ease: SMOOTH_EASE,
             }}
             className="mt-6 text-base sm:text-lg lg:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed"
@@ -116,7 +99,7 @@ export function MinimalHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: 0.65,
-              delay: 0.3,
+              delay: 0.28,
               ease: SMOOTH_EASE,
             }}
             className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto"
@@ -140,34 +123,31 @@ export function MinimalHero() {
               className="flex"
             >
               <a
-                href="#engine"
+                href="#hero-demo"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/65 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
               >
-                <span>Try Stock Simulator</span>
+                <span>Try Live Demo</span>
               </a>
             </motion.div>
           </motion.div>
 
-          {/* Inline Proof Strip */}
-          <motion.ul
+          {/* Clear, Honest Reassurance Line */}
+          <motion.p
             initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.4, ease: SMOOTH_EASE }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs sm:text-sm text-slate-200"
+            transition={{ duration: 0.6, delay: 0.36, ease: SMOOTH_EASE }}
+            className="mt-5 text-xs sm:text-sm text-slate-300"
           >
-            {HERO_PROOFS.map((proof) => (
-              <li key={proof} className="inline-flex items-center gap-2">
-                <span className="inline-flex size-4 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-400">
-                  <CheckIcon className="size-3" />
-                </span>
-                <span>{proof}</span>
-              </li>
-            ))}
-          </motion.ul>
+            Free to start &middot; No credit card required &middot; Private
+            company workspace
+          </motion.p>
         </motion.div>
 
         {/* Scroll-Driven 3D Perspective Showcase Frame */}
-        <div className="mt-12 sm:mt-16 max-w-5xl mx-auto [perspective:1400px]">
+        <div
+          id="hero-demo"
+          className="scroll-mt-28 mt-12 sm:mt-16 max-w-5xl mx-auto [perspective:1400px]"
+        >
           <motion.div
             initial={
               shouldReduceMotion ? false : { opacity: 0, y: 36, scale: 0.96 }
@@ -194,55 +174,28 @@ export function MinimalHero() {
                   <span className="size-2.5 rounded-full bg-white/25 shrink-0" />
                   <span className="size-2.5 rounded-full bg-white/25 shrink-0" />
                   <span className="ml-2 font-medium text-slate-300 truncate">
-                    Inventry Workspace — Live Stock View
+                    Inventry Workspace — Interactive Preview
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-emerald-400 font-medium shrink-0">
-                  <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="hidden xs:inline sm:inline">Live</span>
+                  <span className="size-2 rounded-full bg-emerald-400" />
+                  <span className="hidden sm:inline">Sample data</span>
                 </div>
               </div>
 
-              {/* Interactive Live Dashboard Demo */}
+              {/* Single Unified Interactive Dashboard Demo */}
               <HeroDashboardDemo />
-
-              {/* Responsive 4-Column Metrics Ribbon */}
-              <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/10 border-t border-white/10 bg-[#1F232A]">
-                {HERO_METRICS.map((metric, idx) => (
-                  <motion.div
-                    key={metric.label}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.4 }}
-                    transition={{
-                      duration: 0.45,
-                      delay: idx * 0.06,
-                      ease: SMOOTH_EASE,
-                    }}
-                    className="px-4 py-4 sm:py-5 text-center even:border-l even:border-white/10 md:even:border-l-0"
-                  >
-                    <div
-                      className={`font-heading text-xl sm:text-2xl font-bold tracking-tight tabular-nums ${metric.tone}`}
-                    >
-                      {metric.value}
-                    </div>
-                    <div className="mt-1 text-xs text-slate-400">
-                      {metric.label}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Scroll Cue with Gentle Floating Arrow */}
+        {/* Scroll Cue */}
         <div className="mt-10 sm:mt-12 flex justify-center">
           <a
-            href="#engine"
+            href="#pillars"
             className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 hover:text-white transition-colors"
           >
-            <span>Try the stock simulator</span>
+            <span>See how Inventry protects your stock</span>
             <motion.span
               animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
               transition={{
