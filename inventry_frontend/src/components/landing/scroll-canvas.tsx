@@ -4,14 +4,9 @@ import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
   CheckCircle2Icon,
+  ShieldAlertIcon,
 } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 
 interface Transaction {
@@ -30,7 +25,7 @@ const INITIAL_TRANSACTIONS: Transaction[] = [
     name: "Industrial Sensor Hub",
     change: 48,
     type: "IN",
-    time: "0.2s ago",
+    time: "Just now",
   },
   {
     id: "tx-2",
@@ -38,7 +33,7 @@ const INITIAL_TRANSACTIONS: Transaction[] = [
     name: "Optic Cable Harness",
     change: -12,
     type: "OUT",
-    time: "1.4s ago",
+    time: "1 min ago",
   },
   {
     id: "tx-3",
@@ -46,206 +41,278 @@ const INITIAL_TRANSACTIONS: Transaction[] = [
     name: "Thermal Interface Pad",
     change: 120,
     type: "IN",
-    time: "3.8s ago",
+    time: "4 mins ago",
   },
+];
+
+const INTAKE_ITEMS = [
+  "Modular Servo Unit",
+  "Barcode Scanner Dock",
+  "Aluminum Packing Rail",
+  "Heavy-Duty Label Roll",
+];
+
+const DISPATCH_ITEMS = [
+  "Precision Stepper Motor",
+  "Industrial Sensor Hub",
+  "Optic Cable Harness",
+  "Thermal Interface Pad",
 ];
 
 export function ScrollCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  const [stockTotal, setStockTotal] = useState(8742);
+  const [stockTotal, setStockTotal] = useState(142);
   const [transactions, setTransactions] =
     useState<Transaction[]>(INITIAL_TRANSACTIONS);
-  const [pulse, setPulse] = useState(false);
+  const [pulse, setPulse] = useState<"in" | "out" | null>(null);
+  const [guardNotice, setGuardNotice] = useState<string | null>(null);
+  const [counter, setCounter] = useState(0);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  });
-
-  const scale = useTransform(scrollYProgress, [0, 0.45], [0.88, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.3], [0.3, 1]);
-  const rotateX = useTransform(scrollYProgress, [0, 0.45], [10, 0]);
+  const triggerPulse = (kind: "in" | "out") => {
+    setPulse(kind);
+    window.setTimeout(() => setPulse(null), 650);
+  };
 
   const handleSimulateIntake = () => {
+    setGuardNotice(null);
+    const nextIdx = counter + 1;
+    setCounter(nextIdx);
     const newTx: Transaction = {
-      id: `tx-${Date.now()}`,
-      sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,
-      name: "Modular Servo Unit",
+      id: `tx-${Date.now()}-${nextIdx}`,
+      sku: `SKU-${4100 + ((nextIdx * 137) % 5800)}`,
+      name: INTAKE_ITEMS[nextIdx % INTAKE_ITEMS.length],
       change: 32,
       type: "IN",
       time: "Just now",
     };
     setStockTotal((prev) => prev + 32);
     setTransactions((prev) => [newTx, ...prev.slice(0, 3)]);
-    setPulse(true);
-    setTimeout(() => setPulse(false), 800);
+    triggerPulse("in");
   };
 
   const handleSimulateDispatch = () => {
+    if (stockTotal < 16) {
+      setGuardNotice(
+        `Dispatch of 16 units blocked automatically — only ${stockTotal} units left in stock.`,
+      );
+      return;
+    }
+    setGuardNotice(null);
+    const nextIdx = counter + 1;
+    setCounter(nextIdx);
     const newTx: Transaction = {
-      id: `tx-${Date.now()}`,
-      sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,
-      name: "Precision Stepper Motor",
+      id: `tx-${Date.now()}-${nextIdx}`,
+      sku: `SKU-${2200 + ((nextIdx * 193) % 6900)}`,
+      name: DISPATCH_ITEMS[nextIdx % DISPATCH_ITEMS.length],
       change: -16,
       type: "OUT",
       time: "Just now",
     };
     setStockTotal((prev) => prev - 16);
     setTransactions((prev) => [newTx, ...prev.slice(0, 3)]);
-    setPulse(true);
-    setTimeout(() => setPulse(false), 800);
+    triggerPulse("out");
+  };
+
+  const handleTestOversell = () => {
+    const requested = stockTotal + 50;
+    setGuardNotice(
+      `Oversell protection prevented an order for ${requested.toLocaleString()} units because only ${stockTotal.toLocaleString()} are available.`,
+    );
   };
 
   return (
     <section
       id="engine"
       ref={containerRef}
-      className="relative py-24 md:py-36 px-6 lg:px-8 perspective-1000 bg-white"
+      className="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#F7F6F2]"
     >
-      <div className="max-w-5xl mx-auto">
-        {/* Section Sub-Header */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/60 px-3 py-1 text-xs font-medium text-indigo-700 mb-3">
-            <span>LIVE INVENTORY SIMULATOR</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950">
-            Instant Real-Time Stock Updates
+      <div className="max-w-6xl mx-auto">
+        {/* Section Heading */}
+        <div className="max-w-2xl mb-10 sm:mb-14">
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+            Instant real-time stock updates, protected from overselling
           </h2>
-          <p className="mt-3 text-base text-zinc-600 max-w-lg mx-auto">
-            Test how incoming freight deliveries and customer dispatches update stock balances immediately without errors or delays.
+          <p className="mt-4 text-base sm:text-lg text-[#525A6C] leading-relaxed">
+            Try receiving shipments and dispatching orders below. Every balance
+            updates immediately and refuses deductions that would push inventory
+            below zero.
           </p>
         </div>
 
-        {/* Scroll-Driven Viewport Canvas */}
-        <motion.div
-          style={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  scale,
-                  opacity,
-                  rotateX,
-                  transformPerspective: 1200,
-                }
-          }
-          className="rounded-3xl border border-zinc-200/90 bg-white/95 p-6 sm:p-10 shadow-2xl shadow-indigo-950/5 backdrop-blur-2xl transition-shadow hover:shadow-indigo-500/10"
-        >
-          {/* Canvas Top Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-zinc-200/80 text-xs">
-            <div className="flex items-center gap-3">
-              <span className="flex size-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-semibold text-zinc-800">
-                {"INVENTRY // LIVE STOCK STREAM"}
+        {/* Architectural Simulator Workspace */}
+        <div className="rounded-2xl sm:rounded-3xl border border-[#E4E2DA] bg-white shadow-[0_18px_48px_-24px_rgba(9,13,22,0.12)] overflow-hidden">
+          {/* Status Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 py-4 border-b border-[#E4E2DA] bg-[#FBFAF7] text-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="font-semibold text-[#0E1320]">
+                Live Stock Balance Simulator
               </span>
             </div>
-            <div className="flex items-center gap-3 text-xs">
-              <span className="bg-zinc-100 px-3 py-1 rounded-md border border-zinc-200 text-zinc-600 font-medium">STATUS: REAL-TIME SYNC</span>
-              <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-md font-semibold">OVERSOLD PROTECTION: ACTIVE</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-[#EDF1FE] text-[#2544E8] px-3 py-1 font-medium">
+                Real-Time Sync
+              </span>
+              <span className="rounded-full bg-emerald-50 text-emerald-700 px-3 py-1 font-medium">
+                Oversell Guard Active
+              </span>
             </div>
           </div>
 
-          {/* Metric and Controls */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 py-8 items-center">
-            {/* Live Counter Display */}
-            <div className="md:col-span-6 space-y-2">
-              <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
-                Total Available Stock on Hand
+          {/* Two-Column Split */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E4E2DA]">
+            {/* Left: Counter & Action Controls */}
+            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#6A7285]">
+                  Available Stock on Hand
+                </div>
+                <div className="mt-3 flex flex-wrap items-baseline gap-3">
+                  <motion.span
+                    key={stockTotal}
+                    initial={
+                      shouldReduceMotion ? false : { scale: 0.96, opacity: 0.7 }
+                    }
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.25 }}
+                    className={`font-heading text-5xl sm:text-6xl font-bold tracking-tight tabular-nums transition-colors duration-300 ${
+                      pulse === "in"
+                        ? "text-[#0D9468]"
+                        : pulse === "out"
+                          ? "text-[#2544E8]"
+                          : "text-[#0E1320]"
+                    }`}
+                  >
+                    {stockTotal.toLocaleString()}
+                  </motion.span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                    <CheckCircle2Icon className="size-3.5" />
+                    Verified
+                  </span>
+                </div>
+                <p className="mt-3 text-sm text-[#525A6C] leading-relaxed">
+                  Click below to log incoming deliveries or outgoing customer
+                  dispatches, or test what happens when an order exceeds stock.
+                </p>
               </div>
-              <div className="flex items-baseline gap-3">
-                <motion.span
-                  key={stockTotal}
-                  initial={
-                    shouldReduceMotion ? false : { scale: 0.95, opacity: 0.8 }
-                  }
-                  animate={{ scale: 1, opacity: 1 }}
-                  className={`text-5xl sm:text-6xl font-bold tracking-tight font-mono transition-colors duration-300 ${
-                    pulse ? "text-emerald-600" : "text-zinc-950"
-                  }`}
+
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleSimulateIntake}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E1320] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#0D9468] active:scale-[0.98] cursor-pointer"
+                  >
+                    <ArrowDownLeftIcon className="size-4" />
+                    <span>Receive +32</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSimulateDispatch}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D8D5CB] bg-white px-4 py-3 text-xs font-semibold text-[#0E1320] transition hover:border-[#2544E8] hover:text-[#2544E8] active:scale-[0.98] cursor-pointer"
+                  >
+                    <ArrowUpRightIcon className="size-4" />
+                    <span>Dispatch -16</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleTestOversell}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#D2CFC4] bg-[#FBFAF7] px-4 py-2.5 text-xs font-medium text-[#525A6C] transition hover:border-amber-500/60 hover:text-amber-800 hover:bg-amber-50/60 cursor-pointer"
                 >
-                  {stockTotal.toLocaleString()}
-                </motion.span>
-                <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <CheckCircle2Icon className="size-3.5" />
-                  Accurate
+                  <ShieldAlertIcon className="size-3.5 text-amber-600" />
+                  <span>
+                    Test Oversell Guard (Request{" "}
+                    {(stockTotal + 50).toLocaleString()} units)
+                  </span>
+                </button>
+
+                <AnimatePresence>
+                  {guardNotice && (
+                    <motion.div
+                      initial={
+                        shouldReduceMotion ? false : { opacity: 0, y: 6 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      className="rounded-xl bg-amber-50 border border-amber-200/80 px-3.5 py-2.5 text-xs text-amber-900 leading-snug"
+                    >
+                      {guardNotice}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Right: Live Activity Feed */}
+            <div className="lg:col-span-7 p-6 sm:p-8 bg-[#FCFCFA]">
+              <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#E4E2DA]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#525A6C]">
+                  Recent Stock Activity
+                </span>
+                <span className="text-xs text-[#7F8799]">
+                  Updates instantly
                 </span>
               </div>
-              <p className="text-xs text-zinc-600 max-w-sm leading-relaxed">
-                Click the buttons to simulate receiving new shipments or fulfilling customer orders. Notice how stock levels never become negative.
-              </p>
-            </div>
 
-            {/* Interactive Simulation Controls */}
-            <div className="md:col-span-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={handleSimulateIntake}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-3 text-xs font-semibold text-zinc-800 shadow-xs hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800 transition active:scale-[0.97]"
-              >
-                <ArrowDownLeftIcon className="size-4 text-emerald-600" />
-                <span>Receive Shipment (+32)</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSimulateDispatch}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-3 text-xs font-semibold text-zinc-800 shadow-xs hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-800 transition active:scale-[0.97]"
-              >
-                <ArrowUpRightIcon className="size-4 text-indigo-600" />
-                <span>Dispatch Order (-16)</span>
-              </button>
-            </div>
-          </div>
+              <div className="divide-y divide-[#ECEAE2]">
+                <AnimatePresence initial={false}>
+                  {transactions.map((tx) => (
+                    <motion.div
+                      key={tx.id}
+                      initial={
+                        shouldReduceMotion ? false : { opacity: 0, y: -8 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${
+                            tx.type === "IN"
+                              ? "bg-emerald-50 text-[#0D9468]"
+                              : "bg-[#EDF1FE] text-[#2544E8]"
+                          }`}
+                        >
+                          {tx.type === "IN" ? (
+                            <ArrowDownLeftIcon className="size-4" />
+                          ) : (
+                            <ArrowUpRightIcon className="size-4" />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-[#0E1320] truncate">
+                            {tx.name}
+                          </div>
+                          <div className="flex items-center gap-2 text-xs text-[#6A7285]">
+                            <span className="font-mono">{tx.sku}</span>
+                            <span>&middot;</span>
+                            <span>{tx.time}</span>
+                          </div>
+                        </div>
+                      </div>
 
-          {/* Real-time Activity Stream */}
-          <div className="space-y-2.5 pt-2">
-            <div className="text-xs uppercase tracking-wider text-zinc-500 font-semibold pb-1 flex items-center justify-between">
-              <span>Recent Inventory Transactions</span>
-              <span className="text-[11px] text-zinc-400 font-normal">Updated Just Now</span>
-            </div>
-            <div className="space-y-2">
-              <AnimatePresence initial={false}>
-                {transactions.map((tx) => (
-                  <motion.div
-                    key={tx.id}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-3 text-xs shadow-2xs hover:bg-white transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`size-2.5 rounded-full ${
-                          tx.type === "IN" ? "bg-emerald-500" : "bg-indigo-500"
-                        }`}
-                      />
-                      <span className="font-mono font-medium text-zinc-800">{tx.sku}</span>
-                      <span className="text-zinc-600 hidden sm:inline">
-                        {tx.name}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-4">
                       <span
-                        className={`font-mono font-semibold ${
+                        className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-xs font-semibold tabular-nums ${
                           tx.type === "IN"
-                            ? "text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60"
-                            : "text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/60"
+                            ? "bg-emerald-50 text-[#0D9468]"
+                            : "bg-[#EDF1FE] text-[#2544E8]"
                         }`}
                       >
                         {tx.change > 0 ? `+${tx.change}` : tx.change} units
                       </span>
-                      <span className="text-zinc-400 text-[11px]">
-                        {tx.time}
-                      </span>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

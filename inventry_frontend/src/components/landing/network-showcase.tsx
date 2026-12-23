@@ -3,197 +3,262 @@
 import {
   AlertTriangleIcon,
   BarChart3Icon,
-  BoxesIcon,
-  CheckCircle2Icon,
   LayersIcon,
-  RefreshCwIcon,
   TrendingUpIcon,
-  TruckIcon,
 } from "lucide-react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
-import { useRef } from "react";
+import { useState } from "react";
+
+interface BarPoint {
+  label: string;
+  in: number;
+  out: number;
+}
+
+const FLOW_DATASETS: Record<"7d" | "14d" | "30d", BarPoint[]> = {
+  "7d": [
+    { label: "Mon", in: 72, out: 48 },
+    { label: "Tue", in: 44, out: 62 },
+    { label: "Wed", in: 94, out: 58 },
+    { label: "Thu", in: 66, out: 74 },
+    { label: "Fri", in: 112, out: 81 },
+    { label: "Sat", in: 58, out: 64 },
+    { label: "Sun", in: 84, out: 45 },
+  ],
+  "14d": [
+    { label: "Day 1", in: 65, out: 40 },
+    { label: "Day 2", in: 30, out: 55 },
+    { label: "Day 3", in: 85, out: 60 },
+    { label: "Day 4", in: 45, out: 70 },
+    { label: "Day 5", in: 95, out: 45 },
+    { label: "Day 6", in: 28, out: 76 },
+    { label: "Day 7", in: 75, out: 65 },
+    { label: "Day 8", in: 60, out: 90 },
+    { label: "Day 9", in: 110, out: 75 },
+    { label: "Day 10", in: 50, out: 60 },
+    { label: "Day 11", in: 80, out: 85 },
+    { label: "Day 12", in: 90, out: 50 },
+    { label: "Day 13", in: 70, out: 95 },
+    { label: "Day 14", in: 120, out: 80 },
+  ],
+  "30d": [
+    { label: "Wk 1a", in: 58, out: 42 },
+    { label: "Wk 1b", in: 76, out: 51 },
+    { label: "Wk 1c", in: 49, out: 68 },
+    { label: "Wk 2a", in: 92, out: 54 },
+    { label: "Wk 2b", in: 64, out: 79 },
+    { label: "Wk 2c", in: 105, out: 62 },
+    { label: "Wk 3a", in: 44, out: 71 },
+    { label: "Wk 3b", in: 88, out: 83 },
+    { label: "Wk 3c", in: 116, out: 67 },
+    { label: "Wk 4a", in: 73, out: 91 },
+    { label: "Wk 4b", in: 98, out: 64 },
+    { label: "Today", in: 124, out: 78 },
+  ],
+};
 
 const ANALYTICS_MODULES = [
   {
     id: "stock-flow",
     name: "30-Day Stock Flow Trends",
-    role: "Daily Inbound vs Outbound Flow",
-    stat: "30-Day History",
-    badge: "Real-time Chart",
     description:
-      "Visualizes daily incoming shipments against outgoing sales dispatches, giving you a clear picture of stock momentum over time.",
+      "Compare daily incoming deliveries against outgoing customer dispatches to see stock momentum at a glance.",
     icon: BarChart3Icon,
   },
   {
     id: "low-stock",
     name: "Low-Stock Alert Tracking",
-    role: "Threshold-Based Alerts",
-    stat: "Zero-Stock Warning",
-    badge: "Reorder Trigger",
     description:
-      "Automatically highlights products whose quantity has dropped to or below their reorder level, so you can replenish before you run out.",
+      "Automatically flags products that reach their reorder point so your team can replenish before stock runs dry.",
     icon: AlertTriangleIcon,
   },
   {
     id: "turnover",
     name: "Stock Turnover Rate",
-    role: "Sales Velocity vs Stock on Hand",
-    stat: "Capital Efficiency",
-    badge: "Velocity Analysis",
     description:
-      "Calculates how fast inventory moves compared to your on-hand balance. Spot fast-moving bestsellers and reduce slow-moving dead stock.",
+      "Measure how quickly inventory sells compared to on-hand stock—spotting top sellers and slow-moving shelves.",
     icon: TrendingUpIcon,
   },
   {
     id: "categories",
-    name: "Category & Movement Summaries",
-    role: "Aggregate Valuation & Volume",
-    stat: "Net Balance Demos",
-    badge: "Valuation Insights",
+    name: "Category & Supplier Summaries",
     description:
-      "Review total products, total stock units, and average unit prices organized neatly across all your product categories and suppliers.",
+      "Review total products, unit counts, and average unit prices organized cleanly by category and supplier.",
     icon: LayersIcon,
   },
 ];
 
 export function NetworkShowcase() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const [range, setRange] = useState<"7d" | "14d" | "30d">("14d");
+  const [activeBarIdx, setActiveBarIdx] = useState<number | null>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
+  const bars = FLOW_DATASETS[range];
+  const selectedBar =
+    activeBarIdx !== null && bars[activeBarIdx]
+      ? bars[activeBarIdx]
+      : bars[bars.length - 1];
 
-  const scale = useTransform(scrollYProgress, [0, 0.5], [0.95, 1]);
+  const totalIn = bars.reduce((acc, b) => acc + b.in, 0);
+  const totalOut = bars.reduce((acc, b) => acc + b.out, 0);
 
   return (
     <section
       id="analytics"
-      ref={sectionRef}
-      className="py-24 md:py-36 px-6 lg:px-8 bg-[#f8fafc] border-b border-zinc-200/80 relative overflow-hidden"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-white border-y border-[#E4E2DA]"
     >
-      {/* Background radial glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[40rem] rounded-full bg-indigo-100/40 blur-3xl pointer-events-none -z-10" />
-
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white border border-indigo-200/70 px-3.5 py-1 text-xs font-medium text-indigo-700 shadow-2xs mb-4">
-            <BarChart3Icon className="size-3.5 text-indigo-600" />
-            <span>BUSINESS INTELLIGENCE</span>
+        {/* Header Row */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14">
+          <div className="max-w-2xl">
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+              Clear stock intelligence without the spreadsheets
+            </h2>
+            <p className="mt-4 text-base sm:text-lg text-[#525A6C] leading-relaxed">
+              Every receipt and dispatch feeds directly into your analytics—no
+              manual exports, no formula errors, and no waiting until month-end.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950">
-            Built-In Analytics & Stock Intelligence
-          </h2>
-          <p className="mt-4 text-base sm:text-lg text-zinc-600 leading-relaxed">
-            Gain immediate visibility into your inventory health without complicated spreadsheets. Inventry tracks daily stock movements, flags low-stock items, and calculates turnover rates automatically.
-          </p>
+
+          {/* Range Switcher */}
+          <div
+            role="tablist"
+            aria-label="Preview time range"
+            className="inline-flex self-start lg:self-auto rounded-full border border-[#E4E2DA] bg-[#F7F6F2] p-1 text-xs font-semibold"
+          >
+            {(["7d", "14d", "30d"] as const).map((key) => {
+              const active = range === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setRange(key);
+                    setActiveBarIdx(null);
+                  }}
+                  className={`rounded-full px-3.5 py-1.5 transition cursor-pointer ${
+                    active
+                      ? "bg-[#0E1320] text-white shadow-2xs"
+                      : "text-[#525A6C] hover:text-[#0E1320]"
+                  }`}
+                >
+                  {key === "7d"
+                    ? "7 Days"
+                    : key === "14d"
+                      ? "14 Days"
+                      : "30 Days"}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Analytics Showcase Bento Card */}
-        <motion.div
-          style={shouldReduceMotion ? undefined : { scale }}
-          className="relative rounded-3xl border border-zinc-200/90 bg-white shadow-2xl shadow-zinc-200/60 overflow-hidden"
-        >
-          {/* Top Status Bar */}
-          <div className="px-6 py-4 border-b border-zinc-100 bg-zinc-50/80 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div className="flex items-center gap-3 text-zinc-700 font-medium">
-              <span className="flex size-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live Reporting Suite</span>
-              <span className="text-zinc-300">|</span>
-              <span className="text-zinc-500">Instant Activity Insights</span>
-            </div>
-            <div className="flex items-center gap-4 text-xs text-emerald-700 font-semibold">
-              <span>● 100% In-App Transparency</span>
-            </div>
-          </div>
-
-          {/* Interactive Simulated Chart Preview */}
-          <div className="p-6 sm:p-10 bg-gradient-to-b from-white to-[#fafafc] border-b border-zinc-100">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        {/* Interactive Chart & Hairline Module Frame */}
+        <div className="rounded-2xl sm:rounded-3xl border border-[#E4E2DA] bg-[#FBFAF7] overflow-hidden">
+          {/* Interactive Chart Header */}
+          <div className="p-5 sm:p-8 bg-white border-b border-[#E4E2DA]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                  Stock Flow Trends (Last 30 Days)
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-zinc-950 mt-1">
-                  Daily Inbound Restocks vs Outbound Dispatches
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-[#0E1320]">
+                  Inbound Restocks vs. Outbound Dispatches
                 </h3>
+                <p className="text-xs sm:text-sm text-[#6A7285] mt-0.5">
+                  Hover or tap any column to inspect daily movement totals
+                  (illustrative sample data)
+                </p>
               </div>
-              <div className="flex items-center gap-4 text-xs font-semibold">
-                <div className="flex items-center gap-2 text-indigo-700">
-                  <span className="size-3 rounded-full bg-indigo-600 inline-block" />
-                  <span>Stock In (Purchases)</span>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs font-semibold tabular-nums">
+                <div className="flex items-center gap-2 text-[#0D9468]">
+                  <span className="size-2.5 rounded-full bg-[#0D9468]" />
+                  <span>Stock In: +{totalIn.toLocaleString()}</span>
                 </div>
-                <div className="flex items-center gap-2 text-rose-600">
-                  <span className="size-3 rounded-full bg-rose-500 inline-block" />
-                  <span>Stock Out (Sales)</span>
+                <div className="flex items-center gap-2 text-[#2544E8]">
+                  <span className="size-2.5 rounded-full bg-[#2544E8]" />
+                  <span>Stock Out: -{totalOut.toLocaleString()}</span>
                 </div>
               </div>
             </div>
 
-            {/* Simplified Visual Bars Mocking Real 30-Day Flow */}
-            <div className="h-44 flex items-end justify-between gap-1.5 sm:gap-2 pt-4 px-2 border-b border-zinc-200/80">
-              {[
-                { in: 65, out: 40 },
-                { in: 30, out: 55 },
-                { in: 85, out: 60 },
-                { in: 45, out: 70 },
-                { in: 95, out: 45 },
-                { in: 20, out: 80 },
-                { in: 75, out: 65 },
-                { in: 60, out: 90 },
-                { in: 110, out: 75 },
-                { in: 50, out: 60 },
-                { in: 80, out: 85 },
-                { in: 90, out: 50 },
-                { in: 70, out: 95 },
-                { in: 120, out: 80 },
-              ].map((bar, i) => (
-                <div key={i} className="flex-1 flex items-end justify-center gap-0.5 h-full group relative">
-                  <div
-                    style={{ height: `${(bar.in / 130) * 100}%` }}
-                    className="w-full rounded-t-sm bg-indigo-500/80 group-hover:bg-indigo-600 transition-colors"
-                  />
-                  <div
-                    style={{ height: `${(bar.out / 130) * 100}%` }}
-                    className="w-full rounded-t-sm bg-rose-400/80 group-hover:bg-rose-500 transition-colors"
-                  />
-                </div>
-              ))}
+            {/* Active Bar Readout */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F7F6F2] px-4 py-2.5 text-xs border border-[#ECEAE2]">
+              <span className="font-semibold text-[#0E1320]">
+                Selected Period: {selectedBar.label}
+              </span>
+              <div className="flex items-center gap-4 font-mono tabular-nums">
+                <span className="text-[#0D9468] font-semibold">
+                  +{selectedBar.in} received
+                </span>
+                <span className="text-[#2544E8] font-semibold">
+                  -{selectedBar.out} dispatched
+                </span>
+              </div>
             </div>
-            <div className="flex justify-between text-[11px] text-zinc-400 pt-2 font-medium">
-              <span>30 Days Ago</span>
-              <span>15 Days Ago</span>
-              <span>Today</span>
+
+            {/* Interactive Bar Chart */}
+            <div className="h-44 sm:h-52 flex items-end justify-between gap-1.5 sm:gap-2.5 pt-4 px-1 border-b border-[#E4E2DA]">
+              {bars.map((bar, i) => {
+                const isSelected =
+                  activeBarIdx === i ||
+                  (activeBarIdx === null && i === bars.length - 1);
+                return (
+                  <button
+                    key={`${range}-${bar.label}`}
+                    type="button"
+                    onMouseEnter={() => setActiveBarIdx(i)}
+                    onFocus={() => setActiveBarIdx(i)}
+                    onClick={() => setActiveBarIdx(i)}
+                    aria-label={`${bar.label}: ${bar.in} units in, ${bar.out} units out`}
+                    className={`flex-1 flex items-end justify-center gap-0.5 sm:gap-1 h-full rounded-t-md px-0.5 transition-opacity cursor-pointer ${
+                      isSelected
+                        ? "opacity-100"
+                        : "opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <div
+                      style={{ height: `${(bar.in / 130) * 100}%` }}
+                      className={`w-full rounded-t-sm transition-colors ${
+                        isSelected ? "bg-[#0D9468]" : "bg-[#0D9468]/65"
+                      }`}
+                    />
+                    <div
+                      style={{ height: `${(bar.out / 130) * 100}%` }}
+                      className={`w-full rounded-t-sm transition-colors ${
+                        isSelected ? "bg-[#2544E8]" : "bg-[#2544E8]/55"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-between text-[11px] text-[#6A7285] pt-2.5 font-medium">
+              <span>{bars[0]?.label}</span>
+              <span>{bars[Math.floor(bars.length / 2)]?.label}</span>
+              <span>{bars[bars.length - 1]?.label}</span>
             </div>
           </div>
 
-          {/* 4 Analytics Pillars Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-100 bg-white p-6">
+          {/* 4 Analytics Capabilities in Clean Hairline Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E2DA]">
             {ANALYTICS_MODULES.map((mod) => (
-              <div key={mod.id} className="p-4 space-y-2 hover:bg-zinc-50/60 rounded-2xl transition-colors">
-                <div className="flex items-center justify-between">
-                  <div className="size-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-                    <mod.icon className="size-4" />
-                  </div>
-                  <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200/60">
-                    {mod.badge}
-                  </span>
+              <div
+                key={mod.id}
+                className="p-6 sm:p-7 flex flex-col gap-3 sm:odd:border-r sm:border-b lg:border-b-0 border-[#E4E2DA] last:border-b-0"
+              >
+                <div className="size-10 rounded-xl bg-white border border-[#E4E2DA] flex items-center justify-center text-[#2544E8]">
+                  <mod.icon className="size-4.5" />
                 </div>
-                <div className="pt-2">
-                  <h4 className="text-sm font-bold text-zinc-950">{mod.name}</h4>
-                  <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{mod.description}</p>
-                </div>
+                <h4 className="font-heading text-base font-bold text-[#0E1320]">
+                  {mod.name}
+                </h4>
+                <p className="text-xs sm:text-sm text-[#525A6C] leading-relaxed">
+                  {mod.description}
+                </p>
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
