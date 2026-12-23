@@ -74,7 +74,8 @@ const PILLARS_DATA: PillarItem[] = [
       "When two people update the same product at once, Inventry applies each change in order so your stock never drops below zero.",
     badge: "Oversell Protection",
     image: heroWarehouse,
-    imageAlt: "Automated warehouse storage modules with guided inventory carts",
+    imageAlt:
+      "Handheld wireless barcode scanner on a dark steel packing counter beside neatly labeled storage shelves",
     imageCaption: "Safe stock checks on every outbound dispatch",
     icon: PackageCheckIcon,
     metrics: [
@@ -126,7 +127,7 @@ const PILLARS_DATA: PillarItem[] = [
     badge: "Private Workspace",
     image: networkNodes,
     imageAlt:
-      "Isolated architectural workspace modules connected cleanly across operations",
+      "Three separate frosted-obsidian and matte-charcoal modular cubes glowing softly in burgundy and rose",
     imageCaption: "Private company records and role-based access",
     icon: ShieldCheckIcon,
     metrics: [
