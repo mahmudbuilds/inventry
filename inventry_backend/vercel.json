@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python vercel_build.py",
   "functions": {
     "inventry_backend/wsgi.py": {
       "maxDuration": 60
