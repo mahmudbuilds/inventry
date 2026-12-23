@@ -26,7 +26,7 @@ export function MinimalClosing() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="relative overflow-hidden bg-[#080C16] text-white pt-24 pb-12 sm:pt-32 sm:pb-16 px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden bg-[#07090F] text-white pt-24 pb-12 sm:pt-32 sm:pb-16 px-4 sm:px-6 lg:px-8">
       {/* Animated Bayer-dithered / halftone moving footer background */}
       <DitherHalftoneBg variant="footer" />
 
@@ -38,7 +38,7 @@ export function MinimalClosing() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="font-heading text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.03em] leading-[1.06] text-white"
+            className="font-heading text-3xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.035em] leading-[1.06] text-white"
           >
             Ready for clear, dependable inventory control?
           </motion.h2>

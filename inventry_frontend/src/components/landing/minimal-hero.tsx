@@ -48,7 +48,7 @@ export function MinimalHero() {
     <section
       id="hero-section"
       ref={containerRef}
-      className="relative overflow-hidden bg-[#080C16] text-white pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-44 lg:pb-28"
+      className="relative overflow-hidden bg-[#07090F] text-white pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-44 lg:pb-28"
     >
       {/* Animated Bayer-dithered / halftone wave background */}
       <DitherHalftoneBg variant="hero" />
@@ -60,10 +60,10 @@ export function MinimalHero() {
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="font-heading text-4xl sm:text-6xl lg:text-[4.75rem] font-bold tracking-[-0.03em] leading-[1.03] text-white"
+            className="font-heading text-4xl sm:text-6xl lg:text-[4.75rem] font-semibold tracking-[-0.035em] leading-[1.03] text-white"
           >
             Never run out of stock.
-            <span className="block text-[#8BB0FF] mt-1 sm:mt-2">
+            <span className="block text-[#9EB9FF] mt-1 sm:mt-2">
               Never oversell.
             </span>
           </motion.h1>

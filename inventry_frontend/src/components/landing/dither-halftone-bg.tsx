@@ -7,269 +7,481 @@ interface DitherHalftoneBgProps {
   className?: string;
 }
 
-// 4x4 Bayer ordered dithering threshold matrix normalized to [0, 1)
-const BAYER_4X4 = [
-  [0 / 16, 8 / 16, 2 / 16, 10 / 16],
-  [12 / 16, 4 / 16, 14 / 16, 6 / 16],
-  [3 / 16, 11 / 16, 1 / 16, 9 / 16],
-  [15 / 16, 7 / 16, 13 / 16, 5 / 16],
-];
+const VERTEX_SHADER = `
+  attribute vec2 a_position;
+  void main() {
+    gl_Position = vec4(a_position, 0.0, 1.0);
+  }
+`;
 
-interface PaletteTier {
-  color: string;
-  radiusScale: number;
+const FRAGMENT_SHADER = `
+  precision highp float;
+
+  uniform vec2 u_resolution;
+  uniform float u_time;
+  uniform float u_dpr;
+  uniform vec2 u_pointer;
+  uniform float u_pointerActive;
+  uniform float u_variant;
+
+  // Classic 2D simplex noise for organic liquid-silk folds
+  vec3 permute(vec3 x) {
+    return mod(((x * 34.0) + 1.0) * x, 289.0);
+  }
+
+  float snoise(vec2 v) {
+    const vec4 C = vec4(
+      0.211324865405187,
+      0.366025403784439,
+      -0.577350269189626,
+      0.024390243902439
+    );
+    vec2 i  = floor(v + dot(v, C.yy));
+    vec2 x0 = v - i + dot(i, C.xx);
+    vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    vec4 x12 = x0.xyxy + C.xxzz;
+    x12.xy -= i1;
+    i = mod(i, 289.0);
+    vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+    vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+    m = m * m;
+    m = m * m;
+    vec3 x = 2.0 * fract(p * C.www) - 1.0;
+    vec3 h = abs(x) - 0.5;
+    vec3 ox = floor(x + 0.5);
+    vec3 a0 = x - ox;
+    m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+    vec3 g;
+    g.x  = a0.x  * x0.x  + h.x  * x0.y;
+    g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+    return 130.0 * dot(m, g);
+  }
+
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+    for (int i = 0; i < 4; i++) {
+      v += a * snoise(p);
+      p = rot * p * 1.92 + vec2(1.7, 9.2);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  // Recursive 8x8 Bayer ordered dithering value in [0, 1)
+  float bayer2(vec2 a) {
+    a = floor(a);
+    return fract(dot(a, vec2(0.5, a.y * 0.75)));
+  }
+
+  float bayer4(vec2 a) {
+    return bayer2(0.5 * a) * 0.25 + bayer2(a);
+  }
+
+  float bayer8(vec2 a) {
+    return bayer4(0.5 * a) * 0.25 + bayer2(a);
+  }
+
+  float computeField(vec2 uv, float aspect, float t) {
+    vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
+
+    // Subtle diagonal silk flow via 2-stage domain warping
+    vec2 q = vec2(
+      fbm(p * 1.15 + vec2(t * 0.08, -t * 0.05)),
+      fbm(p * 1.15 + vec2(-t * 0.06 + 3.2, t * 0.07 + 1.4))
+    );
+
+    vec2 r = vec2(
+      fbm(p * 1.45 + 1.35 * q + vec2(t * 0.05, 4.1)),
+      fbm(p * 1.45 + 1.35 * q + vec2(2.6, -t * 0.06))
+    );
+
+    float n = fbm(p * 1.25 + 1.1 * r);
+    float silk = smoothstep(-0.65, 0.78, n);
+
+    // Architectural light composition: luminous upper/flank arcs, calm center text zone
+    float envelope = 0.0;
+    if (u_variant < 0.5) {
+      // Hero: sweeping studio key light from upper-right and soft lower-left horizon
+      float upperArc = exp(-pow((uv.x - 0.52) / 0.58, 2.0) - pow((uv.y - 0.86) / 0.36, 2.0));
+      float rightSweep = exp(-pow((uv.x - 0.86) / 0.34, 2.0) - pow((uv.y - 0.58) / 0.48, 2.0));
+      float leftHorizon = exp(-pow((uv.x - 0.14) / 0.38, 2.0) - pow((uv.y - 0.28) / 0.42, 2.0));
+      float centerCalm = exp(-pow((uv.x - 0.50) / 0.36, 2.0) - pow((uv.y - 0.64) / 0.22, 2.0));
+      envelope = upperArc * 0.72 + rightSweep * 0.52 + leftHorizon * 0.42 - centerCalm * 0.18;
+    } else {
+      // Footer: graceful horizon glow rising softly from bottom corners
+      float bottomArc = exp(-pow((uv.x - 0.50) / 0.68, 2.0) - pow((uv.y - 0.12) / 0.42, 2.0));
+      float leftGlow = exp(-pow((uv.x - 0.16) / 0.36, 2.0) - pow((uv.y - 0.58) / 0.42, 2.0));
+      float rightGlow = exp(-pow((uv.x - 0.84) / 0.36, 2.0) - pow((uv.y - 0.46) / 0.44, 2.0));
+      envelope = bottomArc * 0.65 + leftGlow * 0.42 + rightGlow * 0.45;
+    }
+
+    // Gentle pointer light swell
+    if (u_pointerActive > 0.01) {
+      vec2 dp = vec2((uv.x - u_pointer.x) * aspect, uv.y - u_pointer.y);
+      float ptrGlow = exp(-dot(dp, dp) * 5.5) * 0.28 * u_pointerActive;
+      envelope += ptrGlow;
+    }
+
+    return clamp(silk * 0.58 + envelope * 0.64, 0.0, 1.0);
+  }
+
+  void main() {
+    vec2 fragPx = gl_FragCoord.xy;
+    vec2 uv = fragPx / u_resolution;
+    float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+
+    // Fine micro-halftone lattice in CSS pixels (crisp 6px screen pitch)
+    float cellPx = 6.0 * u_dpr;
+    vec2 cellIdx = floor(fragPx / cellPx);
+    vec2 cellCenterPx = (cellIdx + 0.5) * cellPx;
+    vec2 cellUv = cellCenterPx / u_resolution;
+
+    float field = computeField(cellUv, aspect, u_time);
+
+    // Subtle 8x8 Bayer ordered dither dissolves low-luminance edges organically
+    float dither = bayer8(cellIdx);
+    float modulated = clamp(field + (dither - 0.5) * 0.18, 0.0, 1.0);
+
+    // Smooth continuous anti-aliased halftone dot radius (no harsh tier jumps)
+    vec2 local = (fragPx - cellCenterPx) / cellPx; // [-0.5, 0.5]
+    float dist = length(local);
+    float radius = mix(0.0, 0.40, pow(modulated, 1.35));
+    float aa = max(1.0 / cellPx, 0.06);
+    float dotMask = 1.0 - smoothstep(radius - aa, radius + aa, dist);
+
+    // Refined obsidian studio palette with volumetric under-glow
+    vec3 bg = vec3(0.027, 0.035, 0.058); // #07090F
+    vec3 glowCol;
+    vec3 dotCol;
+
+    if (u_variant < 0.5) {
+      vec3 deepCobalt = vec3(0.11, 0.21, 0.64);
+      vec3 brightCobalt = vec3(0.28, 0.46, 0.96);
+      vec3 silverIce = vec3(0.76, 0.85, 1.00);
+      glowCol = mix(bg, deepCobalt, pow(field, 1.6) * 0.42);
+      dotCol = mix(deepCobalt, brightCobalt, smoothstep(0.22, 0.72, field));
+      dotCol = mix(dotCol, silverIce, smoothstep(0.66, 0.98, field) * 0.78);
+    } else {
+      vec3 deepIndigo = vec3(0.10, 0.20, 0.56);
+      vec3 mutedTeal = vec3(0.14, 0.54, 0.56);
+      vec3 coolMist = vec3(0.70, 0.86, 0.94);
+      glowCol = mix(bg, deepIndigo, pow(field, 1.6) * 0.36);
+      dotCol = mix(deepIndigo, mutedTeal, smoothstep(0.25, 0.75, field));
+      dotCol = mix(dotCol, coolMist, smoothstep(0.68, 0.98, field) * 0.68);
+    }
+
+    // Subtle filmic grain on the background surface itself
+    float surfaceNoise = (dither - 0.5) * 0.015;
+    vec3 color = mix(glowCol + surfaceNoise, dotCol, dotMask * smoothstep(0.06, 0.28, modulated) * 0.88);
+
+    // Soft top and bottom vertical edge feathering into adjacent sections
+    float edgeFade = smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.94, uv.y);
+    color = mix(bg, color, mix(0.65, 1.0, edgeFade));
+
+    gl_FragColor = vec4(color, 1.0);
+  }
+`;
+
+function compileShader(
+  gl: WebGLRenderingContext,
+  type: number,
+  source: string,
+): WebGLShader | null {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
 }
 
-const PALETTES: Record<
-  "hero" | "footer",
-  { bg: string; tiers: PaletteTier[] }
-> = {
-  hero: {
-    bg: "#080C16",
-    tiers: [
-      { color: "rgba(37, 68, 232, 0.28)", radiusScale: 0.22 },
-      { color: "rgba(56, 97, 251, 0.50)", radiusScale: 0.34 },
-      { color: "rgba(96, 145, 255, 0.72)", radiusScale: 0.44 },
-      { color: "rgba(186, 214, 255, 0.88)", radiusScale: 0.5 },
-    ],
-  },
-  footer: {
-    bg: "#080C16",
-    tiers: [
-      { color: "rgba(30, 58, 138, 0.32)", radiusScale: 0.22 },
-      { color: "rgba(37, 68, 232, 0.52)", radiusScale: 0.33 },
-      { color: "rgba(16, 185, 129, 0.62)", radiusScale: 0.43 },
-      { color: "rgba(167, 243, 208, 0.82)", radiusScale: 0.49 },
-    ],
-  },
-};
+function startWebGLHalftone(
+  canvas: HTMLCanvasElement,
+  gl: WebGLRenderingContext,
+  variant: "hero" | "footer",
+  getReduceMotion: () => boolean,
+  getIsVisible: () => boolean,
+  pointerTarget: { x: number; y: number; active: number },
+  pointerSmooth: { x: number; y: number; active: number },
+): (() => void) | null {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+  const program = vs && fs ? gl.createProgram() : null;
+
+  if (!vs || !fs || !program) {
+    return null;
+  }
+
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    return null;
+  }
+
+  // biome-ignore lint/correctness/useHookAtTopLevel: WebGLRenderingContext.useProgram is a WebGL API, not a React hook
+  gl.useProgram(program);
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  // Fullscreen triangle covering clip space cleanly
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
+
+  const posLoc = gl.getAttribLocation(program, "a_position");
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(program, "u_resolution");
+  const uTime = gl.getUniformLocation(program, "u_time");
+  const uDpr = gl.getUniformLocation(program, "u_dpr");
+  const uPtr = gl.getUniformLocation(program, "u_pointer");
+  const uPtrActive = gl.getUniformLocation(program, "u_pointerActive");
+  const uVariant = gl.getUniformLocation(program, "u_variant");
+
+  let dpr = 1;
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+
+  resize();
+
+  const render = (timeSec: number) => {
+    pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * 0.06;
+    pointerSmooth.y += (pointerTarget.y - pointerSmooth.y) * 0.06;
+    pointerSmooth.active +=
+      (pointerTarget.active - pointerSmooth.active) * 0.05;
+
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, timeSec);
+    gl.uniform1f(uDpr, dpr);
+    gl.uniform2f(uPtr, pointerSmooth.x, pointerSmooth.y);
+    gl.uniform1f(uPtrActive, pointerSmooth.active);
+    gl.uniform1f(uVariant, variant === "hero" ? 0.0 : 1.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  const ro = new ResizeObserver(() => {
+    resize();
+    if (getReduceMotion()) render(2.4);
+  });
+  ro.observe(canvas);
+
+  let rafId = 0;
+  const start = performance.now();
+  if (getReduceMotion()) {
+    render(2.4);
+  } else {
+    const tick = (now: number) => {
+      if (getIsVisible()) {
+        render((now - start) / 1000);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  return () => {
+    window.cancelAnimationFrame(rafId);
+    ro.disconnect();
+    gl.deleteBuffer(buffer);
+    gl.deleteProgram(program);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+  };
+}
 
 export function DitherHalftoneBg({
   variant = "hero",
   className = "",
 }: DitherHalftoneBgProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointerRef = useRef({ x: 0.65, y: 0.35, active: false });
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d", { alpha: false });
-    if (!ctx) return;
-
-    const palette = PALETTES[variant];
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduceMotion = motionQuery.matches;
-
-    const handleMotionChange = (e: MediaQueryListEvent) => {
+    const onMotionChange = (e: MediaQueryListEvent) => {
       reduceMotion = e.matches;
     };
-    motionQuery.addEventListener("change", handleMotionChange);
+    motionQuery.addEventListener("change", onMotionChange);
 
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
     let isVisible = true;
-    let rafId = 0;
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-
-    const resizeObserver = new ResizeObserver(() => {
-      resize();
-      if (reduceMotion) {
-        drawFrame(0);
-      }
-    });
-    resizeObserver.observe(canvas);
-
-    const intersectionObserver = new IntersectionObserver(
+    const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
       },
       { threshold: 0.01 },
     );
-    intersectionObserver.observe(canvas);
+    io.observe(canvas);
 
-    const handlePointerMove = (e: PointerEvent) => {
+    const pointerTarget = { x: 0.55, y: 0.6, active: 0 };
+    const pointerSmooth = { x: 0.55, y: 0.6, active: 0 };
+
+    const onPointerMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       const nx = (e.clientX - rect.left) / rect.width;
-      const ny = (e.clientY - rect.top) / rect.height;
+      const ny = 1 - (e.clientY - rect.top) / rect.height;
       if (nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1) {
-        pointerRef.current.x = nx;
-        pointerRef.current.y = ny;
-        pointerRef.current.active = true;
+        pointerTarget.x = nx;
+        pointerTarget.y = ny;
+        pointerTarget.active = 1;
+      } else {
+        pointerTarget.active = 0;
       }
     };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
 
-    window.addEventListener("pointermove", handlePointerMove, {
-      passive: true,
+    // Try WebGL first for silky 60fps domain-warped halftone/dither shader
+    const gl = canvas.getContext("webgl", {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: "low-power",
     });
 
-    const drawFrame = (timeSec: number) => {
-      ctx.fillStyle = palette.bg;
+    if (gl) {
+      const cleanupWebGL = startWebGLHalftone(
+        canvas,
+        gl,
+        variant,
+        () => reduceMotion,
+        () => isVisible,
+        pointerTarget,
+        pointerSmooth,
+      );
+      if (cleanupWebGL) {
+        return () => {
+          cleanupWebGL();
+          io.disconnect();
+          window.removeEventListener("pointermove", onPointerMove);
+          motionQuery.removeEventListener("change", onMotionChange);
+        };
+      }
+    }
+
+    // Smooth continuous-radius 2D fallback if WebGL is unavailable
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) {
+      io.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      motionQuery.removeEventListener("change", onMotionChange);
+      return;
+    }
+
+    let width = 1;
+    let height = 1;
+    const resize2d = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, Math.floor(rect.width));
+      height = Math.max(1, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize2d();
+
+    const draw2d = (t: number) => {
+      ctx.fillStyle = "#07090F";
       ctx.fillRect(0, 0, width, height);
-
-      // Fine halftone screen pitch scaled cleanly by viewport width
-      const pitch = width < 640 ? 11 : 12;
-      const cols = Math.ceil(width / pitch) + 1;
-      const rows = Math.ceil(height / pitch) + 1;
-
-      // Pre-allocate coordinate buckets per tonal tier for batched 60fps canvas fills
-      const tierCount = palette.tiers.length;
-      const bucketsX: number[][] = Array.from({ length: tierCount }, () => []);
-      const bucketsY: number[][] = Array.from({ length: tierCount }, () => []);
-
-      const ptr = pointerRef.current;
+      const pitch = 7;
+      const cols = Math.ceil(width / pitch);
+      const rows = Math.ceil(height / pitch);
+      const TWO_PI = Math.PI * 2;
       const isHero = variant === "hero";
-      const speed = isHero ? 0.52 : 0.42;
-      const t = timeSec * speed;
 
       for (let row = 0; row < rows; row++) {
-        const py = row * pitch + pitch * 0.5;
-        const ny = py / height;
-        const bayerRow = BAYER_4X4[row & 3];
-
-        // Half-step horizontal offset on odd rows mimics classic 45-degree print halftone screen
-        const rowShift = (row & 1) * (pitch * 0.5);
-
+        const y = row * pitch + pitch * 0.5;
+        const ny = y / height;
         for (let col = 0; col < cols; col++) {
-          const px = col * pitch + rowShift;
-          const nx = px / width;
-
-          // Layered flowing wave interference field
-          const w1 = Math.sin(
-            nx * 5.2 + t * 1.15 + Math.cos(ny * 3.1 - t * 0.65),
-          );
-          const w2 = Math.cos(
-            ny * 4.6 - t * 0.85 + Math.sin((nx - ny) * 3.8 + t * 0.5),
-          );
-          const w3 = Math.sin((nx * 2.4 + ny * 3.2) * 2.2 - t * 0.9);
-
-          let field = (w1 * 0.42 + w2 * 0.36 + w3 * 0.22 + 1) * 0.5;
-
-          // Sculpt energy envelope: vibrant crests along top/sides, calm readable pocket over text
-          if (isHero) {
-            const topLift = Math.max(0, 1 - ny * 1.15) * 0.28;
-            const sideSweep =
-              Math.exp(-((nx - 0.82) ** 2 / 0.14 + (ny - 0.28) ** 2 / 0.18)) *
-                0.38 +
-              Math.exp(-((nx - 0.14) ** 2 / 0.12 + (ny - 0.72) ** 2 / 0.22)) *
-                0.28;
-            const centerCalm =
-              Math.exp(-((nx - 0.48) ** 2 / 0.12 + (ny - 0.34) ** 2 / 0.1)) *
-              0.22;
-            field = field * 0.68 + topLift + sideSweep - centerCalm;
-          } else {
-            const edgeCrest =
-              Math.exp(-((nx - 0.18) ** 2 / 0.16 + (ny - 0.35) ** 2 / 0.22)) *
-                0.36 +
-              Math.exp(-((nx - 0.85) ** 2 / 0.16 + (ny - 0.65) ** 2 / 0.24)) *
-                0.38;
-            const bottomFade =
-              Math.max(0, 1 - Math.abs(ny - 0.45) * 1.35) * 0.18;
-            field = field * 0.66 + edgeCrest + bottomFade;
-          }
-
-          // Subtle cursor ripple interaction
-          if (ptr.active) {
-            const dx = nx - ptr.x;
-            const dy = (ny - ptr.y) * (height / Math.max(width, 1));
-            const distSq = dx * dx + dy * dy;
-            if (distSq < 0.08) {
-              field += Math.exp(-distSq / 0.018) * 0.24;
-            }
-          }
-
-          const clamped = Math.max(0, Math.min(1, field));
-          const threshold = bayerRow[col & 3];
-
-          // Ordered Bayer dither gate selects active halftone dots
-          const dithered = clamped * 1.18 - threshold * 0.58;
-          if (dithered <= 0.16) continue;
-
-          let tierIdx = 0;
-          if (dithered > 0.76) {
-            tierIdx = 3;
-          } else if (dithered > 0.56) {
-            tierIdx = 2;
-          } else if (dithered > 0.36) {
-            tierIdx = 1;
-          }
-
-          bucketsX[tierIdx].push(px);
-          bucketsY[tierIdx].push(py);
-        }
-      }
-
-      // Draw each halftone dot tier in a single batched path
-      const TWO_PI = Math.PI * 2;
-      for (let ti = 0; ti < tierCount; ti++) {
-        const xs = bucketsX[ti];
-        const ys = bucketsY[ti];
-        if (xs.length === 0) continue;
-
-        const tier = palette.tiers[ti];
-        const r = Math.max(1.1, pitch * tier.radiusScale);
-
-        ctx.fillStyle = tier.color;
-        ctx.beginPath();
-        for (let i = 0; i < xs.length; i++) {
-          const x = xs[i];
-          const y = ys[i];
-          ctx.moveTo(x + r, y);
+          const x = col * pitch + pitch * 0.5;
+          const nx = x / width;
+          const wave =
+            (Math.sin(nx * 3.2 + t * 0.35 + Math.cos(ny * 2.6 - t * 0.22)) +
+              Math.cos(ny * 3.1 - t * 0.28 + Math.sin(nx * 2.4 + t * 0.2)) +
+              2) *
+            0.25;
+          const env = isHero
+            ? Math.exp(
+                -(((nx - 0.52) / 0.6) ** 2) - ((ny - 0.18) / 0.45) ** 2,
+              ) * 0.65
+            : Math.exp(-(((nx - 0.5) / 0.7) ** 2) - ((ny - 0.85) / 0.45) ** 2) *
+              0.65;
+          const v = Math.max(0, Math.min(1, wave * 0.55 + env * 0.65));
+          if (v < 0.14) continue;
+          const r = Math.min(2.4, v ** 1.4 * 2.4);
+          ctx.fillStyle = isHero
+            ? `rgba(110, 146, 255, ${(v * 0.65).toFixed(3)})`
+            : `rgba(82, 168, 174, ${(v * 0.58).toFixed(3)})`;
+          ctx.beginPath();
           ctx.arc(x, y, r, 0, TWO_PI);
+          ctx.fill();
         }
-        ctx.fill();
       }
     };
 
-    const startTime = performance.now();
+    const ro2d = new ResizeObserver(() => {
+      resize2d();
+      if (reduceMotion) draw2d(1.6);
+    });
+    ro2d.observe(canvas);
 
+    let rafId = 0;
+    const start2d = performance.now();
     if (reduceMotion) {
-      drawFrame(1.4);
+      draw2d(1.6);
     } else {
-      const tick = (now: number) => {
-        if (isVisible) {
-          drawFrame((now - startTime) / 1000);
-        }
-        rafId = window.requestAnimationFrame(tick);
+      const tick2d = (now: number) => {
+        if (isVisible) draw2d((now - start2d) / 1000);
+        rafId = window.requestAnimationFrame(tick2d);
       };
-      rafId = window.requestAnimationFrame(tick);
+      rafId = window.requestAnimationFrame(tick2d);
     }
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      window.removeEventListener("pointermove", handlePointerMove);
-      motionQuery.removeEventListener("change", handleMotionChange);
+      ro2d.disconnect();
+      io.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      motionQuery.removeEventListener("change", onMotionChange);
     };
   }, [variant]);
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#07090F] ${className}`}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
-      {/* Subtle architectural vignette ensuring crisp headline & footer copy contrast */}
+      {/* Subtle architectural vignette keeping text calm and legible */}
       <div
         className={
           variant === "hero"
-            ? "absolute inset-0 bg-[radial-gradient(ellipse_78%_68%_at_50%_30%,rgba(8,12,22,0.56)_0%,rgba(8,12,22,0.74)_78%,rgba(8,12,22,0.92)_100%)]"
-            : "absolute inset-0 bg-[radial-gradient(ellipse_82%_76%_at_50%_42%,rgba(8,12,22,0.62)_0%,rgba(8,12,22,0.78)_80%,rgba(8,12,22,0.94)_100%)]"
+            ? "absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_26%,rgba(7,9,15,0.22)_0%,rgba(7,9,15,0.52)_72%,rgba(7,9,15,0.86)_100%)]"
+            : "absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_40%,rgba(7,9,15,0.28)_0%,rgba(7,9,15,0.58)_76%,rgba(7,9,15,0.88)_100%)]"
         }
       />
     </div>
