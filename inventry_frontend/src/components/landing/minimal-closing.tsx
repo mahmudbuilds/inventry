@@ -52,7 +52,7 @@ export function MinimalClosing() {
               delay: 0.08,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="mt-5 text-base sm:text-lg text-slate-300 max-w-xl mx-auto leading-relaxed"
+            className="mt-5 text-base sm:text-lg text-slate-200 max-w-xl mx-auto leading-relaxed"
           >
             Set up your company workspace in minutes, invite your team, and keep
             every product count accurate without spreadsheets or guesswork.
@@ -78,7 +78,7 @@ export function MinimalClosing() {
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/8 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/35"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#0B1120]/65 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
             >
               <span>Sign In to Dashboard</span>
             </Link>
@@ -104,7 +104,7 @@ export function MinimalClosing() {
                   Inventry
                 </span>
               </Link>
-              <p className="text-sm text-slate-300 max-w-sm leading-relaxed">
+              <p className="text-sm text-slate-200 max-w-sm leading-relaxed">
                 Real-time inventory tracking, low-stock alerts, supplier
                 records, and clear analytics built for modern stores and
                 warehouses.
@@ -113,7 +113,7 @@ export function MinimalClosing() {
 
             {/* Product Navigation */}
             <div className="lg:col-span-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-4">
                 Product
               </h3>
               <ul className="space-y-2.5 text-sm">
@@ -121,7 +121,7 @@ export function MinimalClosing() {
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      className="text-slate-300 hover:text-white transition-colors"
+                      className="text-slate-200 hover:text-white transition-colors"
                     >
                       {link.label}
                     </a>
@@ -132,7 +132,7 @@ export function MinimalClosing() {
 
             {/* Workspace Links */}
             <div className="lg:col-span-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-4">
                 Workspace
               </h3>
               <ul className="space-y-2.5 text-sm">
@@ -140,7 +140,8 @@ export function MinimalClosing() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-slate-300 hover:text-white transition-colors"
+                      prefetch={link.href !== "/dashboard"}
+                      className="text-slate-200 hover:text-white transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -151,10 +152,10 @@ export function MinimalClosing() {
 
             {/* Operational Assurances */}
             <div className="lg:col-span-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-4">
                 Standards
               </h3>
-              <ul className="space-y-2.5 text-sm text-slate-300">
+              <ul className="space-y-2.5 text-sm text-slate-200">
                 <li className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-emerald-400" />
                   <span>Real-time sync</span>
@@ -172,12 +173,12 @@ export function MinimalClosing() {
           </div>
 
           {/* Bottom Legal & Status Bar */}
-          <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300">
             <p>
               &copy; {new Date().getFullYear()} Inventry Inc. All rights
               reserved.
             </p>
-            <div className="flex items-center gap-2 text-emerald-400 font-medium">
+            <div className="flex items-center gap-2 text-emerald-300 font-medium">
               <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>All workspace services operational</span>
             </div>

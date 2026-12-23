@@ -41,18 +41,18 @@ const FLOW_DATASETS: Record<"7d" | "14d" | "30d", BarPoint[]> = {
     { label: "Day 14", in: 120, out: 80 },
   ],
   "30d": [
-    { label: "Wk 1a", in: 58, out: 42 },
-    { label: "Wk 1b", in: 76, out: 51 },
-    { label: "Wk 1c", in: 49, out: 68 },
-    { label: "Wk 2a", in: 92, out: 54 },
-    { label: "Wk 2b", in: 64, out: 79 },
-    { label: "Wk 2c", in: 105, out: 62 },
-    { label: "Wk 3a", in: 44, out: 71 },
-    { label: "Wk 3b", in: 88, out: 83 },
-    { label: "Wk 3c", in: 116, out: 67 },
-    { label: "Wk 4a", in: 73, out: 91 },
-    { label: "Wk 4b", in: 98, out: 64 },
-    { label: "Today", in: 124, out: 78 },
+    { label: "Wk 1a", in: 145, out: 112 },
+    { label: "Wk 1b", in: 184, out: 138 },
+    { label: "Wk 1c", in: 132, out: 164 },
+    { label: "Wk 2a", in: 218, out: 146 },
+    { label: "Wk 2b", in: 166, out: 192 },
+    { label: "Wk 2c", in: 240, out: 158 },
+    { label: "Wk 3a", in: 128, out: 174 },
+    { label: "Wk 3b", in: 210, out: 196 },
+    { label: "Wk 3c", in: 256, out: 172 },
+    { label: "Wk 4a", in: 188, out: 214 },
+    { label: "Wk 4b", in: 226, out: 168 },
+    { label: "Today", in: 274, out: 186 },
   ],
 };
 
@@ -99,6 +99,8 @@ export function NetworkShowcase() {
 
   const totalIn = bars.reduce((acc, b) => acc + b.in, 0);
   const totalOut = bars.reduce((acc, b) => acc + b.out, 0);
+  const maxBarValue =
+    Math.max(...bars.map((b) => Math.max(b.in, b.out)), 100) * 1.1;
 
   return (
     <section
@@ -216,13 +218,13 @@ export function NetworkShowcase() {
                     }`}
                   >
                     <div
-                      style={{ height: `${(bar.in / 130) * 100}%` }}
+                      style={{ height: `${(bar.in / maxBarValue) * 100}%` }}
                       className={`w-full rounded-t-sm transition-colors ${
                         isSelected ? "bg-[#0D9468]" : "bg-[#0D9468]/65"
                       }`}
                     />
                     <div
-                      style={{ height: `${(bar.out / 130) * 100}%` }}
+                      style={{ height: `${(bar.out / maxBarValue) * 100}%` }}
                       className={`w-full rounded-t-sm transition-colors ${
                         isSelected ? "bg-[#2544E8]" : "bg-[#2544E8]/55"
                       }`}

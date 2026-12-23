@@ -188,7 +188,7 @@ function ThresholdAlertVisual() {
                     }`}
                   />
                 </div>
-                <span className="font-mono text-xs font-semibold tabular-nums text-[#0E1320] w-12 text-right">
+                <span className="font-mono text-xs font-semibold tabular-nums text-[#0E1320] min-w-16 whitespace-nowrap text-right">
                   {item.qty} left
                 </span>
                 <span

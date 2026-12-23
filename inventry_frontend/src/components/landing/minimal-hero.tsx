@@ -76,7 +76,7 @@ export function MinimalHero() {
               delay: 0.12,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="mt-6 text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed"
+            className="mt-6 text-base sm:text-lg lg:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed"
           >
             Inventry keeps your stock counts accurate across every product,
             category, and order dispatch—so your warehouse and sales teams
@@ -103,7 +103,7 @@ export function MinimalHero() {
             </Link>
             <a
               href="#engine"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/8 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/35"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#0B1120]/65 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
             >
               <span>Try Live Stock Simulator</span>
             </a>
@@ -114,7 +114,7 @@ export function MinimalHero() {
             initial={shouldReduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.32 }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs sm:text-sm text-slate-300"
+            className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs sm:text-sm text-slate-200"
           >
             {HERO_PROOFS.map((proof) => (
               <li key={proof} className="inline-flex items-center gap-2">
