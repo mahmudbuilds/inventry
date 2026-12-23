@@ -88,14 +88,14 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader className="border-b border-sidebar-border/80 pb-3 pt-3">
+      <SidebarHeader className="border-b border-sidebar-border/80 px-3 pb-3.5 pt-3.5">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="data-[slot=sidebar-menu-button]:p-1.5 h-auto py-2! rounded-xl hover:bg-sidebar-accent/70"
+              className="data-[slot=sidebar-menu-button]:p-2 h-auto py-2! rounded-xl hover:bg-sidebar-accent/70 transition-colors"
               render={<Link href="/dashboard" onClick={handleNavClick} />}
             >
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white border border-border shadow-2xs p-1.5">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#1B2021] border border-[#30343F] shadow-xs p-1.5">
                 <Image
                   src={logo}
                   alt="Inventry Logo"
@@ -119,21 +119,21 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="py-2">
+      <SidebarContent className="py-2.5">
         <NavMain items={data.navMain} />
         <NavManage items={data.manage} />
         <NavAnalytics items={data.analytics} />
 
         {isAdmin && (
           <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
-              Administration
+            <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/75">
+              Team
             </SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={pathname === "/users"}
-                  className="rounded-lg transition-colors data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-semibold"
+                  className="rounded-xl transition-colors data-[active=true]:bg-[#FFF0F2] data-[active=true]:text-[#89023E] data-[active=true]:font-semibold dark:data-[active=true]:bg-primary/15 dark:data-[active=true]:text-primary"
                   render={<Link href="/users" onClick={handleNavClick} />}
                 >
                   <UserCogIcon />

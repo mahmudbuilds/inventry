@@ -62,7 +62,7 @@ export function NavMain({
                   render={
                     <SidebarMenuButton
                       tooltip="Quick Create"
-                      className="w-full h-10 justify-between rounded-xl bg-[#1B2021] font-semibold text-white shadow-xs transition duration-200 hover:bg-[#89023E] hover:text-white active:scale-[0.99] dark:bg-primary dark:hover:bg-primary/90"
+                      className="w-full h-10 justify-between rounded-xl bg-gradient-to-r from-[#1B2021] to-[#30343F] font-semibold text-white shadow-xs transition duration-200 hover:from-[#89023E] hover:to-[#6E0232] hover:text-white active:scale-[0.99] dark:from-primary dark:to-primary/90"
                     />
                   }
                 >
@@ -79,7 +79,7 @@ export function NavMain({
                   className="w-56 rounded-xl"
                 >
                   <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    Create New...
+                    Create new
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -121,7 +121,7 @@ export function NavMain({
               <SidebarMenuButton
                 tooltip={item.title}
                 isActive={pathname === item.url}
-                className="rounded-lg transition-colors data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-semibold"
+                className="rounded-xl transition-colors data-[active=true]:bg-[#FFF0F2] data-[active=true]:text-[#89023E] data-[active=true]:font-semibold dark:data-[active=true]:bg-primary/15 dark:data-[active=true]:text-primary"
                 render={
                   <Link
                     href={item.url}

@@ -24,7 +24,7 @@ export function NavManage({
   const pathname = usePathname();
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+      <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/75">
         Inventory
       </SidebarGroupLabel>
       <SidebarMenu>
@@ -32,7 +32,7 @@ export function NavManage({
           <SidebarMenuItem key={item.name}>
             <SidebarMenuButton
               isActive={pathname === item.url}
-              className="rounded-lg transition-colors data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-semibold"
+              className="rounded-xl transition-colors data-[active=true]:bg-[#FFF0F2] data-[active=true]:text-[#89023E] data-[active=true]:font-semibold dark:data-[active=true]:bg-primary/15 dark:data-[active=true]:text-primary"
               render={
                 <Link
                   href={item.url}
