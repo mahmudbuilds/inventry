@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#1B2021"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#30343F" stroke-width="2"/>
+  <!-- Top face (Blush) -->
+  <polygon points="32,12 50,22 32,32 14,22" fill="#FFD9DA"/>
+  <!-- Top precision seal inlay (Rose) -->
+  <polygon points="32,17 41,22 32,27 23,22" fill="#EA638C"/>
+  <!-- Left face (Deep Burgundy) -->
+  <polygon points="14,22 32,32 32,52 14,42" fill="#89023E"/>
+  <!-- Right face (Editorial Rose) -->
+  <polygon points="50,22 32,32 32,52 50,42" fill="#EA638C"/>
+</svg>
