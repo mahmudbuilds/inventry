@@ -52,7 +52,7 @@ export function MinimalClosing() {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#161A1B] text-white pt-24 pb-12 sm:pt-32 sm:pb-16 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#161A1B] text-white pt-16 pb-8 sm:pt-28 sm:pb-14 px-4 sm:px-6 lg:px-8"
     >
       {/* Animated Bayer-dithered / halftone moving footer background */}
       <DitherHalftoneBg variant="footer" />
@@ -65,18 +65,18 @@ export function MinimalClosing() {
               ? undefined
               : { y: ctaY, scale: ctaScale, opacity: ctaOpacity }
           }
-          className="max-w-3xl mx-auto text-center pb-20 sm:pb-24 will-change-transform"
+          className="max-w-3xl mx-auto text-center pb-12 sm:pb-20 will-change-transform"
         >
           <h2 className="font-heading text-3xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.04em] leading-[1.04] text-white">
             Ready to trust your stock numbers?
           </h2>
 
-          <p className="mt-5 text-base sm:text-lg text-slate-200 max-w-xl mx-auto leading-relaxed">
+          <p className="mt-4 sm:mt-5 text-sm sm:text-lg text-slate-200 max-w-xl mx-auto leading-relaxed">
             Set up your workspace in a few minutes, invite your staff, and leave
             manual spreadsheets behind.
           </p>
 
-          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
+          <div className="mt-7 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
             <Link
               href="/signup"
               className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_14px_36px_-10px_rgba(234,99,140,0.45)] transition hover:bg-[#FFD9DA] active:scale-[0.98]"
@@ -93,17 +93,17 @@ export function MinimalClosing() {
           </div>
         </motion.div>
 
-        {/* Structured Multi-Column Footer */}
+        {/* Structured Footer — Compact Wrapped Rows on Mobile, 12-Col on Desktop */}
         <motion.footer
           initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.6, ease: SMOOTH_EASE }}
-          className="pt-12 border-t border-white/15"
+          className="pt-8 sm:pt-12 border-t border-white/15"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 pb-8 sm:pb-12">
             {/* Brand Summary */}
-            <div className="lg:col-span-5 space-y-4">
+            <div className="lg:col-span-5 space-y-3">
               <Link href="/" className="inline-flex items-center gap-2.5 group">
                 <div className="flex size-9 items-center justify-center rounded-xl bg-white/10 border border-white/15 p-1.5 backdrop-blur-md transition-transform group-hover:scale-105">
                   <Image
@@ -118,18 +118,18 @@ export function MinimalClosing() {
                   Inventry
                 </span>
               </Link>
-              <p className="text-sm text-slate-200 max-w-sm leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-200 max-w-sm leading-relaxed">
                 Live stock counts, early reorder alerts, supplier contacts, and
                 clear daily charts for stores and warehouses.
               </p>
             </div>
 
-            {/* Product Navigation */}
+            {/* Product Navigation — Wrapped horizontally on mobile */}
             <div className="lg:col-span-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-4">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
                 Product
               </h3>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="flex flex-wrap gap-x-4 gap-y-2 lg:block lg:space-y-2.5 text-sm">
                 {PRODUCT_LINKS.map((link) => (
                   <li key={link.href}>
                     <a
@@ -143,12 +143,12 @@ export function MinimalClosing() {
               </ul>
             </div>
 
-            {/* Workspace Links */}
+            {/* Workspace Links — Wrapped horizontally on mobile */}
             <div className="lg:col-span-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-4">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
                 Workspace
               </h3>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="flex flex-wrap gap-x-4 gap-y-2 lg:block lg:space-y-2.5 text-sm">
                 {WORKSPACE_LINKS.map((link) => (
                   <li key={link.href}>
                     <Link
@@ -163,22 +163,22 @@ export function MinimalClosing() {
               </ul>
             </div>
 
-            {/* Operational Assurances */}
+            {/* Operational Assurances — Wrapped horizontally on mobile */}
             <div className="lg:col-span-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-4">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-2.5 lg:mb-4">
                 Built In
               </h3>
-              <ul className="space-y-2.5 text-sm text-slate-200">
-                <li className="flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-emerald-400" />
+              <ul className="flex flex-wrap gap-x-4 gap-y-2 lg:block lg:space-y-2.5 text-xs sm:text-sm text-slate-200">
+                <li className="inline-flex lg:flex items-center gap-1.5 lg:gap-2">
+                  <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
                   <span>Live stock sync</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-[#EA638C]" />
+                <li className="inline-flex lg:flex items-center gap-1.5 lg:gap-2">
+                  <span className="size-1.5 rounded-full bg-[#EA638C] shrink-0" />
                   <span>Role permissions</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-emerald-400" />
+                <li className="inline-flex lg:flex items-center gap-1.5 lg:gap-2">
+                  <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
                   <span>Private workspaces</span>
                 </li>
               </ul>
@@ -186,7 +186,7 @@ export function MinimalClosing() {
           </div>
 
           {/* Bottom Legal & Status Bar */}
-          <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300">
+          <div className="pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
             <p>
               &copy; {new Date().getFullYear()} Inventry Inc. All rights
               reserved.
