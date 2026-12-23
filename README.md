@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](#license)
 
 **Live Demo:** [https://inventry-roan.vercel.app](https://inventry-roan.vercel.app)  
-**Backend API:** [https://inventry-2sxu.onrender.com](https://inventry-2sxu.onrender.com)
+**Backend API:** [https://inventry-backend-six.vercel.app](https://inventry-backend-six.vercel.app)
 
 ---
 
