@@ -62,7 +62,7 @@ export function NavMain({
                   render={
                     <SidebarMenuButton
                       tooltip="Quick Create"
-                      className="w-full h-10 justify-between rounded-xl bg-[#0E1320] font-semibold text-white shadow-xs transition duration-200 hover:bg-[#2544E8] hover:text-white active:scale-[0.99] dark:bg-primary dark:hover:bg-primary/90"
+                      className="w-full h-10 justify-between rounded-xl bg-[#1B2021] font-semibold text-white shadow-xs transition duration-200 hover:bg-[#89023E] hover:text-white active:scale-[0.99] dark:bg-primary dark:hover:bg-primary/90"
                     />
                   }
                 >
@@ -93,21 +93,21 @@ export function NavMain({
                     onClick={() => handleAction("product")}
                     className="flex items-center gap-2.5 py-2 cursor-pointer"
                   >
-                    <BoxesIcon className="size-4 text-[#2544E8]" />
+                    <BoxesIcon className="size-4 text-[#89023E]" />
                     <span>Add Product</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => handleAction("supplier")}
                     className="flex items-center gap-2.5 py-2 cursor-pointer"
                   >
-                    <TruckIcon className="size-4 text-[#2544E8]" />
+                    <TruckIcon className="size-4 text-[#89023E]" />
                     <span>Add Supplier</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => handleAction("category")}
                     className="flex items-center gap-2.5 py-2 cursor-pointer"
                   >
-                    <TagsIcon className="size-4 text-[#2544E8]" />
+                    <TagsIcon className="size-4 text-[#89023E]" />
                     <span>Add Category</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>

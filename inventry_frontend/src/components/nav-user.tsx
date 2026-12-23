@@ -94,7 +94,7 @@ export function NavUser({ user }: { user: UserType | null }) {
                 {user.avatar && (
                   <AvatarImage src={user.avatar} alt={user.name} />
                 )}
-                <AvatarFallback className="rounded-lg bg-[#EDF1FE] text-[#2544E8] font-semibold text-xs">
+                <AvatarFallback className="rounded-lg bg-[#FFF0F2] text-[#89023E] font-semibold text-xs">
                   {user.name.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -121,7 +121,7 @@ export function NavUser({ user }: { user: UserType | null }) {
                       {user.avatar && (
                         <AvatarImage src={user.avatar} alt={user.name} />
                       )}
-                      <AvatarFallback className="rounded-lg bg-[#EDF1FE] text-[#2544E8] font-semibold text-xs">
+                      <AvatarFallback className="rounded-lg bg-[#FFF0F2] text-[#89023E] font-semibold text-xs">
                         {user.name.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>

@@ -31,7 +31,7 @@ export function SiteHeader({ title }: { title: string }) {
               variant="outline"
               size="sm"
               onClick={() => open("movement")}
-              className="h-8 rounded-lg border-border bg-card text-xs font-medium shadow-2xs hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+              className="h-8 rounded-lg border-border bg-card text-xs font-medium shadow-2xs hover:border-[#89023E]/40 hover:text-[#89023E]"
             >
               <ArrowLeftRightIcon className="size-3.5 text-[#0D9468]" />
               <span className="hidden sm:inline">Record Movement</span>
@@ -40,7 +40,7 @@ export function SiteHeader({ title }: { title: string }) {
             <Button
               size="sm"
               onClick={() => open("product")}
-              className="h-8 rounded-lg bg-[#0E1320] text-white text-xs font-medium hover:bg-[#2544E8] dark:bg-primary dark:hover:bg-primary/90"
+              className="h-8 rounded-lg bg-[#1B2021] text-white text-xs font-medium hover:bg-[#89023E] dark:bg-primary dark:hover:bg-primary/90"
             >
               <PlusIcon className="size-3.5" />
               <span className="hidden sm:inline">Add Product</span>

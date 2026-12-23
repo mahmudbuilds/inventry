@@ -90,14 +90,14 @@ export default async function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#89023E]/40 hover:text-[#89023E]"
               >
-                <BoxesIcon className="size-3.5 text-[#2544E8]" />
+                <BoxesIcon className="size-3.5 text-[#89023E]" />
                 <span>Catalog</span>
               </Link>
               <Link
                 href="/movements"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#89023E]/40 hover:text-[#89023E]"
               >
                 <ArrowLeftRightIcon className="size-3.5 text-[#0D9468]" />
                 <span>Movements</span>
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium shadow-2xs transition ${
                   stats.low_stock_count > 0
                     ? "border-amber-300 bg-amber-50/90 text-amber-900 hover:bg-amber-100/80 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
-                    : "border-border bg-card text-foreground hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+                    : "border-border bg-card text-foreground hover:border-[#89023E]/40 hover:text-[#89023E]"
                 }`}
               >
                 <AlertTriangleIcon
@@ -126,9 +126,9 @@ export default async function DashboardPage() {
               </Link>
               <Link
                 href="/analytics/stock-turnover"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#89023E]/40 hover:text-[#89023E]"
               >
-                <RefreshCwIcon className="size-3.5 text-[#2544E8]" />
+                <RefreshCwIcon className="size-3.5 text-[#89023E]" />
                 <span>Turnover</span>
               </Link>
             </div>

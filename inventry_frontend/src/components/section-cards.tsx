@@ -42,11 +42,11 @@ export function SectionCards({
       {/* 1. Total Products */}
       <Link
         href="/products"
-        className="group flex flex-col justify-between rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(9,13,22,0.04)] transition-all duration-200 hover:border-[#2544E8]/35 hover:shadow-[0_12px_28px_-14px_rgba(9,13,22,0.12)]"
+        className="group flex flex-col justify-between rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(27,32,33,0.04)] transition-all duration-200 hover:border-[#89023E]/35 hover:shadow-[0_12px_28px_-14px_rgba(27,32,33,0.12)]"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-[#EDF1FE] text-[#2544E8] dark:bg-primary/15 dark:text-primary">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[#FFF0F2] text-[#89023E] dark:bg-primary/15 dark:text-primary">
               <BoxesIcon className="size-4.5" />
             </span>
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -82,7 +82,7 @@ export function SectionCards({
             <span className="text-muted-foreground truncate">
               {products_new_this_month} added this month
             </span>
-            <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2544E8] shrink-0" />
+            <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#89023E] shrink-0" />
           </div>
         </div>
       </Link>
@@ -90,7 +90,7 @@ export function SectionCards({
       {/* 2. Total Stock Units */}
       <Link
         href="/movements"
-        className="group flex flex-col justify-between rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(9,13,22,0.04)] transition-all duration-200 hover:border-[#2544E8]/35 hover:shadow-[0_12px_28px_-14px_rgba(9,13,22,0.12)]"
+        className="group flex flex-col justify-between rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(27,32,33,0.04)] transition-all duration-200 hover:border-[#89023E]/35 hover:shadow-[0_12px_28px_-14px_rgba(27,32,33,0.12)]"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -131,7 +131,7 @@ export function SectionCards({
               {units_added_this_month.toLocaleString()} units received this
               month
             </span>
-            <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2544E8] shrink-0" />
+            <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#89023E] shrink-0" />
           </div>
         </div>
       </Link>
@@ -139,10 +139,10 @@ export function SectionCards({
       {/* 3. Low Stock Items */}
       <Link
         href="/analytics/low-stock"
-        className={`group flex flex-col justify-between rounded-2xl border bg-card p-5 shadow-[0_1px_2px_rgba(9,13,22,0.04)] transition-all duration-200 hover:shadow-[0_12px_28px_-14px_rgba(9,13,22,0.12)] ${
+        className={`group flex flex-col justify-between rounded-2xl border bg-card p-5 shadow-[0_1px_2px_rgba(27,32,33,0.04)] transition-all duration-200 hover:shadow-[0_12px_28px_-14px_rgba(27,32,33,0.12)] ${
           low_stock_count > 0
             ? "border-amber-300/90 hover:border-amber-400 dark:border-amber-700/60"
-            : "border-border/90 hover:border-[#2544E8]/35"
+            : "border-border/90 hover:border-[#89023E]/35"
         }`}
       >
         <div className="flex items-start justify-between gap-3">
@@ -186,7 +186,7 @@ export function SectionCards({
                 ? `${low_stock_count} item${low_stock_count === 1 ? "" : "s"} at or below reorder point`
                 : "All stock levels above reorder point"}
             </span>
-            <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2544E8] shrink-0" />
+            <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#89023E] shrink-0" />
           </div>
         </div>
       </Link>
@@ -194,7 +194,7 @@ export function SectionCards({
       {/* 4. Stock Turnover Rate */}
       <Link
         href="/analytics/stock-turnover"
-        className="group flex flex-col justify-between rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(9,13,22,0.04)] transition-all duration-200 hover:border-[#2544E8]/35 hover:shadow-[0_12px_28px_-14px_rgba(9,13,22,0.12)]"
+        className="group flex flex-col justify-between rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(27,32,33,0.04)] transition-all duration-200 hover:border-[#89023E]/35 hover:shadow-[0_12px_28px_-14px_rgba(27,32,33,0.12)]"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -223,7 +223,7 @@ export function SectionCards({
                 ? "Active outbound-to-stock ratio"
                 : "Steady outbound-to-stock ratio"}
             </span>
-            <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2544E8] shrink-0" />
+            <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#89023E] shrink-0" />
           </div>
         </div>
       </Link>

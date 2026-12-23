@@ -42,7 +42,7 @@ const chartConfig = {
   },
   stock_out: {
     label: "Stock Out (Dispatched)",
-    color: "#2544E8",
+    color: "#89023E",
   },
 } satisfies ChartConfig;
 
@@ -106,7 +106,7 @@ export function ChartAreaInteractive({
   const netFlow = totalIn - totalOut;
 
   return (
-    <Card className="@container/card rounded-2xl border border-border/90 bg-card shadow-[0_1px_2px_rgba(9,13,22,0.04)] ring-0">
+    <Card className="@container/card rounded-2xl border border-border/90 bg-card shadow-[0_1px_2px_rgba(27,32,33,0.04)] ring-0">
       <CardHeader className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
           <div>
@@ -124,7 +124,7 @@ export function ChartAreaInteractive({
               <ArrowDownLeftIcon className="size-3.5" />+
               {totalIn.toLocaleString()} In
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#EDF1FE] px-2.5 py-1 text-[#2544E8] dark:bg-primary/15 dark:text-primary">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF0F2] px-2.5 py-1 text-[#89023E] dark:bg-primary/15 dark:text-primary">
               <ArrowUpRightIcon className="size-3.5" />-
               {totalOut.toLocaleString()} Out
             </span>

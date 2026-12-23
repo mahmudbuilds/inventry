@@ -50,7 +50,7 @@ export function DashboardRecentMovements({
   const visibleMovements = initialMovements.slice(0, 8);
 
   return (
-    <Card className="rounded-2xl border border-border/90 bg-card shadow-[0_1px_2px_rgba(9,13,22,0.04)] ring-0">
+    <Card className="rounded-2xl border border-border/90 bg-card shadow-[0_1px_2px_rgba(27,32,33,0.04)] ring-0">
       <CardHeader className="flex flex-col gap-3 border-b border-border/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="font-heading text-lg font-bold tracking-tight text-foreground">
@@ -73,7 +73,7 @@ export function DashboardRecentMovements({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 rounded-lg text-xs font-medium gap-1 text-[#2544E8] hover:text-[#1D36C4]"
+            className="h-8 rounded-lg text-xs font-medium gap-1 text-[#89023E] hover:text-[#6E0232]"
             nativeButton={false}
             render={
               <Link href="/movements">
@@ -99,7 +99,7 @@ export function DashboardRecentMovements({
             </p>
             <Button
               size="sm"
-              className="mt-4 rounded-lg bg-[#0E1320] text-white hover:bg-[#2544E8] text-xs"
+              className="mt-4 rounded-lg bg-[#1B2021] text-white hover:bg-[#89023E] text-xs"
               onClick={() => open("movement")}
             >
               Record Movement
@@ -126,7 +126,7 @@ export function DashboardRecentMovements({
                           className={`mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${
                             isIn
                               ? "bg-emerald-50 text-[#0D9468] dark:bg-emerald-950/50 dark:text-emerald-300"
-                              : "bg-[#EDF1FE] text-[#2544E8] dark:bg-primary/15 dark:text-primary"
+                              : "bg-[#FFF0F2] text-[#89023E] dark:bg-primary/15 dark:text-primary"
                           }`}
                         >
                           {isIn ? (
@@ -151,7 +151,7 @@ export function DashboardRecentMovements({
                         className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums ${
                           isIn
                             ? "bg-emerald-50 text-[#0D9468] dark:bg-emerald-950/50 dark:text-emerald-300"
-                            : "bg-[#EDF1FE] text-[#2544E8] dark:bg-primary/15 dark:text-primary"
+                            : "bg-[#FFF0F2] text-[#89023E] dark:bg-primary/15 dark:text-primary"
                         }`}
                       >
                         {isIn
@@ -230,7 +230,7 @@ export function DashboardRecentMovements({
                             className={
                               isIn
                                 ? "bg-emerald-50 text-[#0D9468] border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 gap-1 text-xs"
-                                : "bg-[#EDF1FE] text-[#2544E8] border-[#C9D6FC] dark:bg-primary/15 dark:text-primary dark:border-primary/30 gap-1 text-xs"
+                                : "bg-[#FFF0F2] text-[#89023E] border-[#F3C6D4] dark:bg-primary/15 dark:text-primary dark:border-primary/30 gap-1 text-xs"
                             }
                           >
                             {isIn ? (
