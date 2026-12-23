@@ -12,22 +12,26 @@ const METRICS: Metric[] = [
   {
     value: "< 1 sec",
     label: "Sync Speed",
-    description: "Stock deductions and barcode receipts update everywhere in real time.",
+    description:
+      "Stock additions and order dispatches update across your workspace right away.",
   },
   {
     value: "0.00%",
     label: "Double-Selling",
-    description: "Zero instances of accidentally promising items that are already out of stock.",
+    description:
+      "Built-in stock checks stop orders from promising items that are already gone.",
   },
   {
     value: "99.99%",
-    label: "System Uptime",
-    description: "Continuous 24/7 availability so warehouse floor operations never stall.",
+    label: "Always Ready",
+    description:
+      "Dependable everyday availability so warehouse and store operations never stall.",
   },
   {
     value: "100%",
-    label: "Data Privacy",
-    description: "Your product catalog, wholesale costs, and company numbers remain strictly private.",
+    label: "Private Workspace",
+    description:
+      "Your products, supplier contacts, and company records stay strictly isolated.",
   },
 ];
 
@@ -37,30 +41,34 @@ export function MinimalMetrics() {
   return (
     <section
       id="metrics"
-      className="py-24 md:py-32 px-6 lg:px-8 border-b border-zinc-200/80 bg-white"
+      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-[#E4E2DA] bg-white"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-[#E4E2DA] border-y border-[#E4E2DA]">
           {METRICS.map((item, i) => (
             <motion.div
               key={item.label}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
+              viewport={{ once: true, amount: 0.35 }}
               transition={{
-                duration: 0.5,
-                delay: i * 0.08,
+                duration: 0.45,
+                delay: i * 0.06,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="flex flex-col space-y-2 p-6 rounded-3xl bg-[#fafafc] border border-zinc-200/80 shadow-2xs hover:shadow-md transition-shadow"
+              className={`py-8 sm:p-7 flex flex-col gap-2 ${
+                i % 2 === 0 ? "sm:border-r lg:border-r" : "lg:border-r"
+              } ${i < 2 ? "sm:border-b lg:border-b-0" : ""} ${
+                i === 3 ? "lg:border-r-0" : ""
+              } border-[#E4E2DA]`}
             >
-              <div className="text-4xl sm:text-5xl font-bold font-mono tracking-tight text-zinc-950">
+              <div className="font-heading text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-[#0E1320]">
                 {item.value}
               </div>
-              <div className="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-600">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#2544E8] mt-1">
                 {item.label}
               </div>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              <p className="text-sm text-[#525A6C] leading-relaxed">
                 {item.description}
               </p>
             </motion.div>
@@ -70,4 +78,3 @@ export function MinimalMetrics() {
     </section>
   );
 }
-

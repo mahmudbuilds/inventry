@@ -1,33 +1,34 @@
 "use client";
 
-import { ChevronDownIcon, HelpCircleIcon } from "lucide-react";
+import { ArrowRightIcon, PlusIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 
 const FAQS = [
   {
     q: "How does Inventry prevent negative stock and overselling?",
-    a: "When you record a stock dispatch, Inventry checks available quantity immediately. If someone requests more items than you have in stock, the action is automatically prevented, ensuring your inventory balance never drops below zero.",
+    a: "When you record a stock dispatch, Inventry checks available quantity right away. If someone enters more items than you have on hand, the action is stopped automatically so your balance never drops below zero.",
   },
   {
     q: "How do low-stock alerts work?",
-    a: "Every product includes a customizable reorder level threshold. When on-hand inventory drops to or below this level, the item is instantly flagged on the main dashboard overview and listed in the dedicated Low-Stock Analytics view.",
+    a: "Every product includes a custom reorder threshold. When on-hand inventory drops to or below that level, the item is highlighted on your main dashboard and listed on the Low-Stock Analytics page.",
   },
   {
     q: "What types of stock movements can I log?",
-    a: "You can record Stock In (for incoming purchases or restocks) and Stock Out (for sales dispatches). Each movement logs the product, quantity, date/timestamp, audit notes, and the authenticated user who recorded it.",
+    a: "You can record Stock In (incoming supplier restocks) and Stock Out (outgoing customer dispatches). Each entry logs the product, quantity, date and time, optional notes, and the team member who recorded it.",
   },
   {
     q: "Can I organize products by category and supplier?",
-    a: "Yes. You can create product categories and supplier profiles with contact emails and phone numbers. Every product can be linked to a category and supplier, with dedicated summary reports showing total units and average pricing per category.",
+    a: "Yes. You can create product categories and supplier profiles with contact emails and phone numbers. Every product links to a category and supplier, with summary reports showing total units and average prices per category.",
   },
   {
     q: "Can multiple team members access our company account?",
-    a: "Yes. The user who signs up becomes the Company Administrator and can add staff members through User Management. Administrators can configure user roles and require staff to set a new password upon their first login.",
+    a: "Yes. The person who signs up becomes the Company Admin and can add staff accounts from User Management. Admins can assign Admin or Staff roles and require staff to set a new password on their first sign-in.",
   },
   {
-    q: "How is our company's data kept secure and private?",
-    a: "Every company has its own private, isolated workspace. Your products, suppliers, and records are never visible or accessible to other companies. All accounts are protected with modern industry-standard encryption.",
+    q: "How is our company's data kept private and secure?",
+    a: "Every company has its own private workspace. Your products, suppliers, and stock history are never visible to other companies, and all accounts are protected with encrypted sign-in sessions.",
   },
 ];
 
@@ -36,65 +37,78 @@ export function FaqSection() {
   const shouldReduceMotion = useReducedMotion();
 
   const toggle = (idx: number) => {
-    setOpenIndex(openIndex === idx ? null : idx);
+    setOpenIndex((prev) => (prev === idx ? null : idx));
   };
 
   return (
-    <section id="faq" className="py-24 md:py-36 px-6 lg:px-8 bg-[#fafafc] border-b border-zinc-200/80">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white border border-indigo-200/60 px-3.5 py-1 text-xs font-medium text-indigo-700 shadow-2xs mb-3">
-            <HelpCircleIcon className="size-3.5 text-indigo-600" />
-            <span>OPERATIONAL FAQ</span>
+    <section
+      id="faq"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#F7F6F2]"
+    >
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+        {/* Sticky Left Column */}
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28">
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+              Questions teams ask before getting started
+            </h2>
+            <p className="mt-4 text-base text-[#525A6C] leading-relaxed">
+              Straightforward answers about how Inventry protects stock counts,
+              tracks reorders, and organizes team permissions.
+            </p>
+            <Link
+              href="/signup"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#2544E8] hover:text-[#1D36C4] transition-colors group"
+            >
+              <span>Create your free workspace</span>
+              <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950">
-            Frequently Asked Questions
-          </h2>
-          <p className="mt-4 text-base sm:text-lg text-zinc-600">
-            Clear answers about how Inventry works, verified directly from the application features.
-          </p>
         </div>
 
-        {/* Accordion List */}
-        <div className="space-y-4">
+        {/* Hairline Accordion List */}
+        <div className="lg:col-span-7 border-t border-[#D8D5CB] divide-y divide-[#D8D5CB]">
           {FAQS.map((faq, idx) => {
             const isOpen = openIndex === idx;
+            const panelId = `faq-panel-${idx}`;
             return (
-              <div
-                key={faq.q}
-                className="rounded-2xl border border-zinc-200/90 bg-white shadow-xs overflow-hidden transition-all duration-200 hover:border-zinc-300"
-              >
+              <div key={faq.q}>
                 <button
                   type="button"
                   onClick={() => toggle(idx)}
-                  className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 font-semibold text-zinc-950 transition-colors"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="w-full text-left py-5 sm:py-6 flex items-center justify-between gap-4 group cursor-pointer"
                 >
-                  <span className="text-base sm:text-lg">{faq.q}</span>
-                  <div
-                    className={`size-7 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-600 shrink-0 transition-transform duration-200 ${
-                      isOpen ? "rotate-180 bg-indigo-50 text-indigo-600" : ""
+                  <span className="font-heading text-base sm:text-lg font-semibold text-[#0E1320] group-hover:text-[#2544E8] transition-colors">
+                    {faq.q}
+                  </span>
+                  <span
+                    className={`size-8 rounded-full border border-[#D8D5CB] bg-white flex items-center justify-center text-[#0E1320] shrink-0 transition-transform duration-200 ${
+                      isOpen
+                        ? "rotate-45 border-[#2544E8] bg-[#2544E8] text-white"
+                        : "group-hover:border-[#0E1320]"
                     }`}
                   >
-                    <ChevronDownIcon className="size-4" />
-                  </div>
+                    <PlusIcon className="size-4" />
+                  </span>
                 </button>
 
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
+                      id={panelId}
                       initial={
-                        shouldReduceMotion
-                          ? false
-                          : { opacity: 0, height: 0 }
+                        shouldReduceMotion ? false : { opacity: 0, height: 0 }
                       }
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden"
                     >
-                      <div className="px-6 pb-6 pt-1 text-sm sm:text-base text-zinc-600 leading-relaxed border-t border-zinc-100">
+                      <p className="pb-6 pr-8 text-sm sm:text-base text-[#525A6C] leading-relaxed">
                         {faq.a}
-                      </div>
+                      </p>
                     </motion.div>
                   )}
                 </AnimatePresence>
