@@ -2,8 +2,12 @@
 
 import {
   AlertTriangleIcon,
+  CheckCircle2Icon,
   CheckIcon,
+  LockIcon,
   PackageCheckIcon,
+  RotateCcwIcon,
+  ShieldAlertIcon,
   ShieldCheckIcon,
 } from "lucide-react";
 import {
@@ -15,26 +19,18 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState } from "react";
-import heroWarehouse from "@/assets/hero-warehouse.jpg";
-import networkNodes from "@/assets/network-nodes.jpg";
-
 import {
-  ParallaxMedia,
   ScrollReveal,
   SMOOTH_EASE,
 } from "@/components/landing/motion-primitives";
 
 interface PillarItem {
-  id: string;
+  id: "accuracy" | "reordering" | "permissions";
   shortLabel: string;
   title: string;
   summary: string;
   badge: string;
-  image?: StaticImageData;
-  imageAlt?: string;
-  imageCaption?: string;
   details: string[];
   metrics: { label: string; value: string }[];
   icon: typeof PackageCheckIcon;
@@ -65,6 +61,30 @@ const THRESHOLD_PREVIEW_ITEMS = [
   },
 ];
 
+const WORKSPACE_MEMBERS = [
+  {
+    name: "Amina Okafor",
+    email: "amina@northgatesupply.co",
+    role: "Admin" as const,
+    permissions: ["Catalog", "Stock Log", "Suppliers", "Team", "Settings"],
+    status: "Active",
+  },
+  {
+    name: "Devon Park",
+    email: "devon@northgatesupply.co",
+    role: "Staff" as const,
+    permissions: ["Catalog", "Stock Log"],
+    status: "Active",
+  },
+  {
+    name: "Lina Morales",
+    email: "lina@northgatesupply.co",
+    role: "Staff" as const,
+    permissions: ["Catalog", "Stock Log"],
+    status: "New password on 1st login",
+  },
+];
+
 const PILLARS_DATA: PillarItem[] = [
   {
     id: "accuracy",
@@ -73,10 +93,6 @@ const PILLARS_DATA: PillarItem[] = [
     summary:
       "When two people update the same product at once, Inventry applies each change in order so your stock never drops below zero.",
     badge: "Oversell Protection",
-    image: heroWarehouse,
-    imageAlt:
-      "Handheld wireless barcode scanner on a dark steel packing counter beside neatly labeled storage shelves",
-    imageCaption: "Safe stock checks on every outbound dispatch",
     icon: PackageCheckIcon,
     metrics: [
       { label: "Overselling", value: "0.00%" },
@@ -125,10 +141,6 @@ const PILLARS_DATA: PillarItem[] = [
     summary:
       "Your company gets its own separate workspace. Admins handle settings and staff accounts, while staff focus on products and daily stock.",
     badge: "Private Workspace",
-    image: networkNodes,
-    imageAlt:
-      "Three separate frosted-obsidian and matte-charcoal modular cubes glowing softly in burgundy and rose",
-    imageCaption: "Private company records and role-based access",
     icon: ShieldCheckIcon,
     metrics: [
       { label: "Workspace Privacy", value: "100%" },
@@ -147,6 +159,93 @@ const PILLARS_DATA: PillarItem[] = [
     ],
   },
 ];
+
+function OversellProtectionVisual() {
+  const [step, setStep] = useState<0 | 1 | 2>(2);
+  const shouldReduceMotion = useReducedMotion();
+
+  const stockCount = step === 0 ? 14 : 4;
+
+  const replay = () => {
+    setStep(0);
+    window.setTimeout(() => setStep(1), 450);
+    window.setTimeout(() => setStep(2), 1150);
+  };
+
+  return (
+    <div className="mt-6 rounded-2xl border border-[#EDE1E4] bg-[#FAF3F5] overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-[#EDE1E4] bg-white text-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-semibold text-[#1B2021] truncate">
+            Stock Out Check &middot; SKU-4018
+          </span>
+          <span className="rounded-full bg-[#FAF3F5] border border-[#EDE1E4] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1B2021] tabular-nums">
+            {stockCount} left
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={replay}
+          className="inline-flex items-center gap-1 rounded-full border border-[#EDE1E4] bg-[#FDF9FA] px-2.5 py-1 text-[11px] font-semibold text-[#89023E] transition hover:bg-[#89023E] hover:text-white cursor-pointer"
+        >
+          <RotateCcwIcon className="size-3" />
+          <span>Replay check</span>
+        </button>
+      </div>
+
+      <div className="p-4 sm:p-5 space-y-2.5">
+        <motion.div
+          animate={{ opacity: step >= 1 ? 1 : 0.45 }}
+          transition={{ duration: 0.25 }}
+          className="rounded-xl border border-emerald-200/80 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="size-7 rounded-lg bg-emerald-50 text-[#0D9468] flex items-center justify-center shrink-0">
+              <CheckCircle2Icon className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-semibold text-[#1B2021]">
+                Order #8421 &middot; Dispatch 10 units
+              </div>
+              <div className="text-[11px] text-[#686D7A]">
+                14 available &rarr; updated cleanly to 4 left
+              </div>
+            </div>
+          </div>
+          <span className="self-start sm:self-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0D9468] shrink-0">
+            {step >= 1 ? "Saved (-10)" : "Checking..."}
+          </span>
+        </motion.div>
+
+        <motion.div
+          animate={{
+            opacity: step >= 2 ? 1 : 0.45,
+            scale: step === 2 && !shouldReduceMotion ? [0.99, 1] : 1,
+          }}
+          transition={{ duration: 0.3, ease: SMOOTH_EASE }}
+          className="rounded-xl border border-[#F3C6D4] bg-[#FFF0F2]/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="size-7 rounded-lg bg-[#89023E] text-white flex items-center justify-center shrink-0">
+              <ShieldAlertIcon className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-semibold text-[#1B2021]">
+                Order #8422 &middot; Dispatch 8 units
+              </div>
+              <div className="text-[11px] text-[#89023E]">
+                Only 4 left on shelf. Stopped before stock hit -4.
+              </div>
+            </div>
+          </div>
+          <span className="self-start sm:self-center rounded-full bg-[#89023E] px-2.5 py-0.5 text-[11px] font-semibold text-white shrink-0">
+            {step >= 2 ? "Blocked" : "Queued"}
+          </span>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
 
 function ThresholdAlertVisual() {
   const shouldReduceMotion = useReducedMotion();
@@ -228,6 +327,87 @@ function ThresholdAlertVisual() {
   );
 }
 
+function WorkspaceRolesVisual() {
+  const [roleFilter, setRoleFilter] = useState<"All" | "Admin" | "Staff">(
+    "All",
+  );
+
+  const visibleMembers =
+    roleFilter === "All"
+      ? WORKSPACE_MEMBERS
+      : WORKSPACE_MEMBERS.filter((m) => m.role === roleFilter);
+
+  return (
+    <div className="mt-6 rounded-2xl border border-[#EDE1E4] bg-[#FAF3F5] overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-[#EDE1E4] bg-white text-xs">
+        <div className="flex items-center gap-2">
+          <LockIcon className="size-3.5 text-[#89023E]" />
+          <span className="font-semibold text-[#1B2021]">
+            Northgate Supply &middot; Team Access
+          </span>
+        </div>
+
+        <div className="inline-flex rounded-full bg-[#FAF3F5] border border-[#EDE1E4] p-0.5 text-[11px] font-semibold">
+          {(["All", "Admin", "Staff"] as const).map((role) => (
+            <button
+              key={role}
+              type="button"
+              onClick={() => setRoleFilter(role)}
+              className={`rounded-full px-2.5 py-0.5 transition cursor-pointer ${
+                roleFilter === role
+                  ? "bg-[#1B2021] text-white"
+                  : "text-[#4B505E] hover:text-[#1B2021]"
+              }`}
+            >
+              {role}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="divide-y divide-[#F2E7EA]">
+        {visibleMembers.map((member) => (
+          <div
+            key={member.email}
+            className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-[#1B2021]">
+                  {member.name}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    member.role === "Admin"
+                      ? "bg-[#1B2021] text-white"
+                      : "bg-white border border-[#EDE1E4] text-[#4B505E]"
+                  }`}
+                >
+                  {member.role}
+                </span>
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#686D7A] truncate">
+                {member.email} &middot; {member.status}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {member.permissions.map((perm) => (
+                <span
+                  key={perm}
+                  className="rounded-md bg-white border border-[#EDE1E4] px-2 py-0.5 text-[10px] font-medium text-[#30343F]"
+                >
+                  {perm}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function PillarCard({
   pillar,
   isActive,
@@ -291,26 +471,13 @@ function PillarCard({
         {pillar.summary}
       </p>
 
-      {/* Media or Live UI Visual */}
-      {pillar.image ? (
-        <div className="mt-6 rounded-2xl overflow-hidden border border-[#EDE1E4] relative bg-[#1B2021]">
-          <ParallaxMedia range={20} className="w-full aspect-[16/9]">
-            <Image
-              src={pillar.image}
-              alt={pillar.imageAlt || pillar.title}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 720px"
-              className="object-cover object-center"
-            />
-          </ParallaxMedia>
-          {pillar.imageCaption && (
-            <div className="px-4 py-2.5 bg-[#22262E] text-xs font-medium text-slate-200 border-t border-white/10">
-              {pillar.imageCaption}
-            </div>
-          )}
-        </div>
-      ) : (
+      {/* Live Interactive Product UI Demo */}
+      {pillar.id === "accuracy" ? (
+        <OversellProtectionVisual />
+      ) : pillar.id === "reordering" ? (
         <ThresholdAlertVisual />
+      ) : (
+        <WorkspaceRolesVisual />
       )}
 
       {/* Metrics Strip */}
