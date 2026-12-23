@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { PasswordChangeDialog } from "@/components/password-change-dialog";
 import { QuickCreateDrawer } from "@/components/quick-create-drawer";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -34,6 +35,7 @@ export function DashboardLayoutClient({
         >
           <AppSidebar variant="inset" user={user} />
           {children}
+          <MobileBottomNav />
           <QuickCreateDrawer />
           <PasswordChangeDialog
             open={showPasswordChange}

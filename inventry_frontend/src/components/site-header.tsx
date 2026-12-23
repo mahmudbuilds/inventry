@@ -15,10 +15,10 @@ export function SiteHeader({ title }: { title: string }) {
     <header className="sticky top-0 z-20 flex h-(--header-height) shrink-0 items-center border-b border-border/80 bg-background/85 backdrop-blur-xl transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
       <div className="flex w-full items-center justify-between gap-2 px-4 lg:px-6">
         <div className="flex items-center gap-1.5 min-w-0">
-          <SidebarTrigger className="-ml-1" />
+          <SidebarTrigger className="-ml-1 hidden md:inline-flex" />
           <Separator
             orientation="vertical"
-            className="mx-1.5 h-4 data-vertical:self-auto"
+            className="mx-1.5 hidden h-4 md:block data-vertical:self-auto"
           />
           <h1 className="font-heading text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
             {title}
