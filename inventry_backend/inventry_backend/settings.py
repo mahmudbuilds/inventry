@@ -27,13 +27,20 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-fallback-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+IS_VERCEL = bool(os.environ.get('VERCEL'))
 
 raw_allowed_hosts = os.environ.get('ALLOWED_HOSTS', '*')
 ALLOWED_HOSTS = [host.strip() for host in raw_allowed_hosts.split(',') if host.strip()]
 if '*' not in ALLOWED_HOSTS:
-    for default_host in ['localhost', '127.0.0.1', 'inventry-2sxu.onrender.com']:
+    for default_host in ['localhost', '127.0.0.1', '.vercel.app', 'inventry-2sxu.onrender.com']:
         if default_host not in ALLOWED_HOSTS:
             ALLOWED_HOSTS.append(default_host)
+    for vercel_host_var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+        vercel_host = os.environ.get(vercel_host_var, '').strip().replace('https://', '').replace('http://', '')
+        if vercel_host and vercel_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(vercel_host)
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 APPEND_SLASH = False
 
@@ -66,11 +73,15 @@ MIDDLEWARE = [
 ]
 
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "https://inventry-roan.vercel.app",
-]
+cors_allowed_env = os.environ.get("CORS_ALLOWED_ORIGINS")
+if cors_allowed_env:
+    CORS_ALLOWED_ORIGINS = [origin.strip() for origin in cors_allowed_env.split(",") if origin.strip()]
+else:
+    CORS_ALLOWED_ORIGINS = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "https://inventry-roan.vercel.app",
+    ]
 
 CORS_ALLOW_CREDENTIALS = True
 
@@ -83,6 +94,12 @@ else:
         "http://127.0.0.1:3000",
         "https://inventry-roan.vercel.app",
     ]
+for vercel_host_var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+    vercel_host = os.environ.get(vercel_host_var, '').strip().replace('https://', '').replace('http://', '')
+    if vercel_host:
+        vercel_origin = f"https://{vercel_host}"
+        if vercel_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(vercel_origin)
 
 ROOT_URLCONF = 'inventry_backend.urls'
 
@@ -109,10 +126,12 @@ WSGI_APPLICATION = 'inventry_backend.wsgi.application'
 
 database_url = os.environ.get('DATABASE_URL')
 if database_url:
+    default_conn_max_age = 0 if IS_VERCEL else 600
     DATABASES = {
         'default': dj_database_url.config(
             default=database_url,
-            conn_max_age=600,
+            conn_max_age=int(os.environ.get('DB_CONN_MAX_AGE', default_conn_max_age)),
+            conn_health_checks=True,
         )
     }
 else:
@@ -170,12 +189,12 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-os.makedirs(STATIC_ROOT, exist_ok=True)
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+if not IS_VERCEL:
+    os.makedirs(STATIC_ROOT, exist_ok=True)
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",

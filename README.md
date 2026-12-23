@@ -364,8 +364,10 @@ Follow the steps below to set up and run the application locally on your machine
 | `DEBUG` | No | `False` | Enables Django debug mode and lax cookie policies for local testing. |
 | `SECRET_KEY` | Yes | `dev-fallback-key` | Cryptographic secret for signing sessions and JWTs. |
 | `ALLOWED_HOSTS` | No | `*` | Comma-delimited list of permitted hosts/domains. |
-| `DATABASE_URL` | No | SQLite fallback | PostgreSQL connection string (`postgresql://user:pass@host:port/db`). |
-| `CSRF_TRUSTED_ORIGINS`| No | Local defaults | Comma-delimited list of trusted client origins for CSRF validation. |
+| `DATABASE_URL` | Yes (prod) | SQLite fallback | PostgreSQL connection string (`postgresql://user:pass@host:port/db`). Required on Vercel. |
+| `DB_CONN_MAX_AGE` | No | `0` (Vercel) / `600` | Database connection lifetime in seconds. |
+| `CORS_ALLOWED_ORIGINS` | No | Local + Vercel defaults | Comma-delimited list of allowed frontend origins for CORS. |
+| `CSRF_TRUSTED_ORIGINS` | No | Local + Vercel defaults | Comma-delimited list of trusted client origins for CSRF validation. |
 
 ### Frontend (`inventry_frontend/.env.local`)
 
@@ -492,21 +494,25 @@ erDiagram
 Inventry is configured for deployment using modern cloud infrastructure:
 
 ### Frontend (Vercel)
-- The Next.js frontend is deployed on **Vercel**.
-- Next.js rewrites in `next.config.ts` route client-side requests from `/api/*` directly to the production backend endpoint on Render.
+- The Next.js frontend is deployed on **Vercel** with Root Directory set to `inventry_frontend`.
+- Next.js rewrites in `next.config.ts` route client-side requests from `/api/*` directly to the production backend configured via `NEXT_PUBLIC_API_URL`.
 - Fast Edge Caching and dynamic Server Components ensure quick page loads.
 
-### Backend (Render)
-- The Django application is deployed on **Render** using a native Web Service.
-- Production startup utilizes **Gunicorn** combined with **WhiteNoise** for compressed static asset serving.
-- An automated build script (`build.sh`) handles dependency installation, static asset compilation, and safe database migrations:
-  ```bash
-  #!/usr/bin/env bash
-  set -o errexit
-  pip install -r requirements.txt
-  python manage.py collectstatic --no-input
-  python manage.py migrate --fake-initial
-  ```
+### Backend (Vercel — Python Runtime)
+- The Django backend is configured for **Vercel Functions** using Vercel's native Django preset (`inventry_backend/vercel.json`, `inventry_backend/.python-version`, and `inventry_backend/inventry_backend/wsgi.py`).
+- Import the repository as a separate Vercel project with **Root Directory** set to `inventry_backend`.
+- Vercel automatically detects `manage.py`, installs `requirements.txt` on Python 3.12, runs `collectstatic` to serve static files from the Vercel CDN, and serves `inventry_backend.wsgi.application`.
+- Configure the required environment variables in the Vercel backend project:
+  - `DEBUG=False`
+  - `SECRET_KEY=<strong-random-secret>`
+  - `DATABASE_URL=<external-postgresql-connection-string>` (e.g., Neon or Supabase; SQLite is not persistent on Vercel)
+  - `ALLOWED_HOSTS=.vercel.app` (or your custom domain)
+  - `CORS_ALLOWED_ORIGINS=https://inventry-roan.vercel.app`
+  - `CSRF_TRUSTED_ORIGINS=https://inventry-roan.vercel.app`
+- Run database migrations against your production PostgreSQL database before cutover (e.g., `DATABASE_URL="<direct-postgres-url>" python manage.py migrate`).
+- After the backend deploys, set `NEXT_PUBLIC_API_URL` in the frontend Vercel project to your new backend URL and redeploy the frontend so Next.js rewrites pick up the new destination.
+
+> Legacy Render configuration (`build.sh`) is retained in `inventry_backend/` for backwards compatibility until cutover is complete.
 
 ---
 
