@@ -5,7 +5,6 @@ import {
   CheckIcon,
   PackageCheckIcon,
   ShieldCheckIcon,
-  WarehouseIcon,
 } from "lucide-react";
 import {
   AnimatePresence,
@@ -18,120 +17,199 @@ import {
 } from "motion/react";
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState } from "react";
-import automatedShelving from "@/assets/automated-shelving.jpg";
 import heroWarehouse from "@/assets/hero-warehouse.jpg";
 import networkNodes from "@/assets/network-nodes.jpg";
 
 interface PillarItem {
   id: string;
-  number: string;
-  tag: string;
+  shortLabel: string;
   title: string;
   summary: string;
   badge: string;
-  subheadline: string;
-  image: StaticImageData;
-  imageAlt: string;
-  imageCaption: string;
+  image?: StaticImageData;
+  imageAlt?: string;
+  imageCaption?: string;
   details: string[];
   metrics: { label: string; value: string }[];
   icon: typeof PackageCheckIcon;
-  systemGuarantees: { label: string; value: string; highlight?: boolean }[];
+  guarantees: { label: string; value: string; highlight?: boolean }[];
 }
+
+const THRESHOLD_PREVIEW_ITEMS = [
+  {
+    sku: "SKU-4018",
+    name: "Thermal Shipping Labels (Roll)",
+    qty: 6,
+    reorder: 20,
+    status: "Low Stock" as const,
+  },
+  {
+    sku: "SKU-2190",
+    name: "Corrugated Kraft Mailer Box",
+    qty: 0,
+    reorder: 50,
+    status: "Out of Stock" as const,
+  },
+  {
+    sku: "SKU-7742",
+    name: "Heavy-Duty Packing Tape",
+    qty: 148,
+    reorder: 30,
+    status: "Healthy" as const,
+  },
+];
 
 const PILLARS_DATA: PillarItem[] = [
   {
     id: "accuracy",
-    number: "01",
-    tag: "ACCURACY & ORDER LOCKING",
-    title: "Zero Double-Selling & Accurate Stock Balances",
-    subheadline: "Real-time safeguards that keep inventory accurate during peak sales",
+    shortLabel: "Stock Accuracy",
+    title: "Zero double-selling and accurate stock balances",
     summary:
-      "When team members or order channels update items at the same time, Inventry safely processes each update in order. Stock deductions happen cleanly so your available inventory never drops below zero.",
-    badge: "Accurate Balances",
+      "When team members or order channels update items at the same time, Inventry processes every change cleanly in order—so your available count never drops below zero.",
+    badge: "Oversell Protection",
     image: heroWarehouse,
-    imageAlt: "Organized warehouse aisles with inventory racks and forklifts",
-    imageCaption: "Live Inventory Verification: Zero Negative Balances",
+    imageAlt: "Automated warehouse storage modules with guided inventory carts",
+    imageCaption: "Safe stock checks on every outbound dispatch",
     icon: PackageCheckIcon,
     metrics: [
       { label: "Overselling Incidents", value: "0.00%" },
-      { label: "Order Protection", value: "Instant Guard" },
+      { label: "Order Validation", value: "Instant" },
       { label: "Stock Accuracy", value: "99.9%" },
     ],
-    systemGuarantees: [
-      { label: "STOCK ACCURACY", value: "100% Guaranteed", highlight: true },
-      { label: "SAFEGUARD PROTOCOL", value: "Continuous Check" },
-      { label: "OVERSELLING", value: "Prevented" },
+    guarantees: [
+      { label: "Stock accuracy", value: "Verified", highlight: true },
+      { label: "Negative balances", value: "Blocked" },
+      { label: "Movement trail", value: "Full history" },
     ],
     details: [
-      "Automatic order queuing ensures items are claimed one by one without overselling.",
-      "Outbound movements validate available stock before saving, preventing negative balances.",
-      "Every stock movement records the team member, timestamp, quantity, and optional notes.",
-      "Instant stock status badges flag items as OK, Low Stock, or Out of Stock across your catalog.",
+      "Outbound dispatches check available stock before saving so items are never oversold.",
+      "Every stock change records the team member, timestamp, quantity, and optional notes.",
+      "Clear status badges mark every product as Healthy, Low Stock, or Out of Stock.",
     ],
   },
   {
     id: "reordering",
-    number: "02",
-    tag: "SMART FORECASTING",
-    title: "Low-Stock Warnings & Reorder Monitoring",
-    subheadline: "Predictive threshold tracking before stockouts disrupt sales",
+    shortLabel: "Reorder Alerts",
+    title: "Low-stock warnings before shelves run empty",
     summary:
-      "Every product has a customizable reorder threshold. When inventory falls to or below your reorder level, it is immediately highlighted on your dashboard and low-stock analytics page so you can restock in time.",
-    badge: "Stockout Prevention",
-    image: automatedShelving,
-    imageAlt: "Modern automated storage shelving and organized warehouse bins",
-    imageCaption: "Automated Reorder Threshold Alerts Active",
+      "Set a custom reorder point for every product. The moment on-hand quantity drops to or below that level, Inventry highlights it on your dashboard and low-stock view.",
+    badge: "Early Reorder Alerts",
     icon: AlertTriangleIcon,
     metrics: [
-      { label: "Stockout Reduction", value: "98.4%" },
-      { label: "Threshold Alert", value: "Immediate" },
-      { label: "Stock Flow Tracking", value: "30 Days" },
+      { label: "Threshold Checks", value: "Automatic" },
+      { label: "Alert Timing", value: "Immediate" },
+      { label: "Trend History", value: "30 Days" },
     ],
-    systemGuarantees: [
-      { label: "ALERT DISPATCH", value: "Instant Real-Time", highlight: true },
-      { label: "MONITORING WINDOW", value: "Continuous 24/7" },
-      { label: "SUPPLIER REORDER", value: "1-Click Workflow" },
+    guarantees: [
+      { label: "Reorder warnings", value: "Real-time", highlight: true },
+      { label: "Monitoring", value: "Continuous" },
+      { label: "Supplier details", value: "Linked per item" },
     ],
     details: [
-      "Set custom reorder levels for every individual product based on sales frequency.",
-      "Dedicated Low-Stock Analytics view filters all products needing replenishment.",
-      "Link each product directly to its designated supplier for quick restock communication.",
-      "Track 30-day inbound and outbound movement trends to understand seasonal demand.",
+      "Configure custom reorder thresholds per product based on how fast it sells.",
+      "Open the Low-Stock Analytics page anytime to see every item needing restock.",
+      "Jump straight to the linked supplier's email and phone number to place a reorder.",
     ],
   },
   {
     id: "permissions",
-    number: "03",
-    tag: "ORGANIZATION SECURITY",
-    title: "Company Isolation & Role-Based Team Access",
-    subheadline: "Private company workspaces with encrypted account security",
+    shortLabel: "Team Privacy",
+    title: "Private company workspaces with role-based access",
     summary:
-      "Every company's data is kept strictly private and separated. Administrators have full control over company settings and team invites, while staff members can record stock additions and dispatches with full accountability.",
-    badge: "Private Workspaces",
+      "Every business gets its own strictly isolated workspace. Administrators control company settings and staff accounts, while staff focus on daily catalog and stock work.",
+    badge: "Private Workspace",
     image: networkNodes,
     imageAlt:
-      "Secure modular workspaces and protected company account boundaries",
-    imageCaption: "Company Security: 100% Private Workspaces",
+      "Isolated architectural workspace modules connected cleanly across operations",
+    imageCaption: "Isolated company records and role-based permissions",
     icon: ShieldCheckIcon,
     metrics: [
-      { label: "Company Privacy", value: "100% Isolated" },
-      { label: "Role Permissions", value: "Admin & Staff" },
-      { label: "Account Security", value: "Encrypted Sessions" },
+      { label: "Workspace Isolation", value: "100%" },
+      { label: "Team Roles", value: "Admin & Staff" },
+      { label: "Account Security", value: "Encrypted" },
     ],
-    systemGuarantees: [
-      { label: "DATA PRIVACY", value: "Workspace-Protected", highlight: true },
-      { label: "ACCESS CONTROL", value: "Role-Restricted" },
-      { label: "LOGIN PROTECTION", value: "Encrypted Cookies" },
+    guarantees: [
+      { label: "Company privacy", value: "Strictly isolated", highlight: true },
+      { label: "Role permissions", value: "Admin & Staff" },
+      { label: "Sign-in protection", value: "100% Secure" },
     ],
     details: [
-      "Strict data privacy safeguards ensure organizations never see or access each other's items.",
-      "Admin role allows adding and managing staff accounts with optional mandatory password reset.",
-      "Staff members can view catalogs, categories, suppliers, and log movements securely.",
-      "Bank-grade security and encrypted credentials keep company accounts safe at all times.",
+      "Your products, suppliers, and stock history are completely private to your company.",
+      "Admins can add team members and require a fresh password on first sign-in.",
+      "Staff members can browse catalogs and log stock movements with full accountability.",
     ],
   },
 ];
+
+function ThresholdAlertVisual() {
+  return (
+    <div className="mt-6 rounded-2xl border border-[#E4E2DA] bg-[#FBFAF7] overflow-hidden">
+      <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#E4E2DA] bg-white text-xs">
+        <span className="font-semibold text-[#0E1320]">
+          Reorder Threshold Monitor
+        </span>
+        <span className="font-medium text-amber-700">
+          2 items need attention
+        </span>
+      </div>
+      <div className="divide-y divide-[#ECEAE2]">
+        {THRESHOLD_PREVIEW_ITEMS.map((item) => {
+          const ratio = Math.min(
+            100,
+            Math.round((item.qty / Math.max(item.reorder * 2, 1)) * 100),
+          );
+          const isOut = item.status === "Out of Stock";
+          const isLow = item.status === "Low Stock";
+          return (
+            <div
+              key={item.sku}
+              className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <div className="text-sm font-medium text-[#0E1320] truncate">
+                  {item.name}
+                </div>
+                <div className="mt-0.5 flex items-center gap-2 text-xs text-[#6A7285] font-mono">
+                  <span>{item.sku}</span>
+                  <span>&middot;</span>
+                  <span>Reorder at {item.reorder}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="w-24 h-2 rounded-full bg-[#E9E6DC] overflow-hidden">
+                  <div
+                    style={{ width: `${Math.max(ratio, isOut ? 4 : 12)}%` }}
+                    className={`h-full rounded-full ${
+                      isOut
+                        ? "bg-rose-500"
+                        : isLow
+                          ? "bg-amber-500"
+                          : "bg-[#0D9468]"
+                    }`}
+                  />
+                </div>
+                <span className="font-mono text-xs font-semibold tabular-nums text-[#0E1320] w-12 text-right">
+                  {item.qty} left
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    isOut
+                      ? "bg-rose-50 text-rose-700"
+                      : isLow
+                        ? "bg-amber-50 text-amber-800"
+                        : "bg-emerald-50 text-[#0D9468]"
+                  }`}
+                >
+                  {item.status}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function PillarCard({
   pillar,
@@ -148,18 +226,6 @@ function PillarCard({
   });
   const shouldReduceMotion = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ["start end", "end start"],
-  });
-
-  const yParallax = useTransform(scrollYProgress, [0, 1], [-20, 20]);
-  const scaleParallax = useTransform(
-    scrollYProgress,
-    [0, 0.5, 1],
-    [1.06, 1.0, 1.04],
-  );
-
   useEffect(() => {
     if (isInView) {
       onVisible(pillar.id);
@@ -167,130 +233,104 @@ function PillarCard({
   }, [isInView, pillar.id, onVisible]);
 
   return (
-    <motion.div
+    <motion.article
       id={`pillar-${pillar.id}`}
       ref={cardRef}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 30 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className={`scroll-mt-28 lg:scroll-mt-32 rounded-3xl border bg-white p-6 sm:p-10 transition-all duration-500 relative ${
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      className={`scroll-mt-28 lg:scroll-mt-32 rounded-2xl sm:rounded-3xl border bg-white p-6 sm:p-8 lg:p-10 transition-all duration-300 ${
         isActive
-          ? "border-indigo-300/80 shadow-2xl shadow-indigo-950/10 ring-1 ring-indigo-500/20 scale-[1.005] opacity-100"
-          : "border-zinc-200/80 shadow-md shadow-zinc-200/40 opacity-80 hover:opacity-95 scale-[0.99]"
+          ? "border-[#2544E8]/35 shadow-[0_20px_50px_-24px_rgba(9,13,22,0.14)]"
+          : "border-[#E4E2DA] shadow-2xs"
       }`}
     >
-      {/* Top Floating Badge Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-zinc-100">
-        <div className="flex items-center gap-3">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#ECEAE2]">
+        <div className="flex items-start gap-3.5 max-w-xl">
           <div
-            className={`size-11 rounded-2xl flex items-center justify-center transition-colors duration-300 ${
+            className={`size-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
               isActive
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                : "bg-indigo-50 border border-indigo-100 text-indigo-600"
+                ? "bg-[#2544E8] text-white"
+                : "bg-[#F7F6F2] text-[#0E1320] border border-[#E4E2DA]"
             }`}
           >
             <pillar.icon className="size-5" />
           </div>
-          <div>
-            <div className="text-[11px] font-bold tracking-wider text-indigo-600 uppercase">
-              PILLAR {pillar.number} · {pillar.tag}
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 mt-0.5">
-              {pillar.title}
-            </h3>
+          <h3 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#0E1320] leading-snug">
+            {pillar.title}
+          </h3>
+        </div>
+        <span className="text-xs font-semibold text-[#0D9468] bg-emerald-50 px-3 py-1 rounded-full shrink-0">
+          {pillar.badge}
+        </span>
+      </div>
+
+      {/* Summary */}
+      <p className="mt-5 text-sm sm:text-base text-[#525A6C] leading-relaxed">
+        {pillar.summary}
+      </p>
+
+      {/* Media or Live UI Visual */}
+      {pillar.image ? (
+        <div className="mt-6 rounded-2xl overflow-hidden border border-[#E4E2DA] relative bg-[#0B101D]">
+          <div className="relative w-full aspect-[16/9]">
+            <Image
+              src={pillar.image}
+              alt={pillar.imageAlt || pillar.title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 720px"
+              className="object-cover object-center"
+            />
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {isActive && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 bg-indigo-50/90 border border-indigo-200/80 px-2.5 py-1 rounded-full">
-              <span className="size-1.5 rounded-full bg-indigo-600 animate-pulse" />
-              Active Focus
-            </span>
+          {pillar.imageCaption && (
+            <div className="px-4 py-2.5 bg-[#0D1322] text-xs font-medium text-slate-200 border-t border-white/10">
+              {pillar.imageCaption}
+            </div>
           )}
-          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-3 py-1 rounded-full">
-            {pillar.badge}
-          </span>
         </div>
-      </div>
+      ) : (
+        <ThresholdAlertVisual />
+      )}
 
-      {/* Subheadline & Summary */}
-      <div className="mt-5 space-y-2">
-        <p className="text-xs font-semibold text-indigo-900/75 uppercase tracking-wide">
-          {pillar.subheadline}
-        </p>
-        <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-          {pillar.summary}
-        </p>
-      </div>
-
-      {/* Image Asset with Scroll Parallax */}
-      <div className="mt-6 rounded-2xl overflow-hidden border border-zinc-200/80 shadow-xs relative bg-zinc-50">
-        <motion.div
-          style={
-            shouldReduceMotion
-              ? undefined
-              : { y: yParallax, scale: scaleParallax }
-          }
-          className="relative w-full h-56 sm:h-76 origin-center will-change-transform"
-        >
-          <Image
-            src={pillar.image}
-            alt={pillar.imageAlt}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 700px"
-            className="object-cover object-center"
-          />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute bottom-3 left-3 bg-white/95 px-3 py-1.5 rounded-xl border border-zinc-200/80 shadow-md text-xs font-semibold text-zinc-800 flex items-center gap-2 backdrop-blur-md">
-          <WarehouseIcon className="size-4 text-indigo-600" />
-          <span>{pillar.imageCaption}</span>
-        </div>
-      </div>
-
-      {/* Metrics Grid */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-[#f8fafc] border border-zinc-200/70">
+      {/* Metrics Strip */}
+      <div className="mt-6 grid grid-cols-3 divide-x divide-[#E4E2DA] rounded-xl bg-[#FBFAF7] border border-[#E4E2DA]">
         {pillar.metrics.map((m) => (
-          <div key={m.label} className="text-center sm:text-left">
-            <div className="text-xl sm:text-2xl font-bold font-mono text-zinc-950">
+          <div key={m.label} className="p-3.5 sm:p-4 text-center sm:text-left">
+            <div className="font-heading text-lg sm:text-xl font-bold text-[#0E1320] tabular-nums">
               {m.value}
             </div>
-            <div className="text-xs text-zinc-500 font-medium mt-0.5">
+            <div className="text-[11px] sm:text-xs text-[#6A7285] mt-0.5">
               {m.label}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Detail Points */}
-      <div className="mt-6 space-y-3 pt-6 border-t border-zinc-100">
-        <div className="text-xs uppercase tracking-wider text-zinc-400 font-bold mb-2">
-          Verified Capabilities
-        </div>
+      {/* Key Details */}
+      <ul className="mt-6 pt-5 border-t border-[#ECEAE2] space-y-2.5">
         {pillar.details.map((detail) => (
-          <div
+          <li
             key={detail}
-            className="flex items-start gap-3 text-xs sm:text-sm text-zinc-700"
+            className="flex items-start gap-2.5 text-sm text-[#374054]"
           >
-            <div className="size-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-200/60">
+            <span className="size-5 rounded-full bg-emerald-50 text-[#0D9468] flex items-center justify-center shrink-0 mt-0.5">
               <CheckIcon className="size-3" />
-            </div>
+            </span>
             <span className="leading-snug">{detail}</span>
-          </div>
+          </li>
         ))}
-      </div>
-    </motion.div>
+      </ul>
+    </motion.article>
   );
 }
 
 export function StickyPillars() {
   const [activePillarId, setActivePillarId] = useState("accuracy");
-  const sectionRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  // Track overall scroll through the pillars container
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start 30%", "end 85%"],
@@ -304,15 +344,15 @@ export function StickyPillars() {
 
   const progressHeight = useTransform(smoothProgress, [0, 1], ["0%", "100%"]);
 
-  const activeIndex = PILLARS_DATA.findIndex((p) => p.id === activePillarId);
-  const activePillar = PILLARS_DATA[activeIndex] || PILLARS_DATA[0];
+  const activePillar =
+    PILLARS_DATA.find((p) => p.id === activePillarId) || PILLARS_DATA[0];
 
   const scrollToPillar = (id: string) => {
     setActivePillarId(id);
     const elem = document.getElementById(`pillar-${id}`);
     if (elem) {
-      const yOffset = -110;
-      const y = elem.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      const yOffset = -112;
+      const y = elem.getBoundingClientRect().top + window.scrollY + yOffset;
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   };
@@ -320,169 +360,123 @@ export function StickyPillars() {
   return (
     <section
       id="pillars"
-      ref={sectionRef}
-      className="py-24 md:py-36 px-6 lg:px-8 bg-[#fafbfe] border-b border-zinc-200/80 relative"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#F7F6F2] border-b border-[#E4E2DA]"
     >
       <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-20">
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 border border-indigo-200/60 px-3.5 py-1 text-xs font-medium text-indigo-700 mb-3">
-            <PackageCheckIcon className="size-3.5" />
-            <span>OPERATIONAL ACCURACY</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950">
-            Built for Total Reliability & Accuracy
+        {/* Section Heading */}
+        <div className="max-w-2xl mb-10 sm:mb-14">
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+            Built for daily reliability on the warehouse floor
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-zinc-600 leading-relaxed">
-            Eliminate inventory chaos. Our system ensures every product count is
-            accounted for, orders are packed accurately, and stockouts are
-            prevented well in advance.
+          <p className="mt-4 text-base sm:text-lg text-[#525A6C] leading-relaxed">
+            Keep every product count accounted for, catch low-stock shelves
+            early, and give your whole team clear role-based access.
           </p>
         </div>
 
-        {/*
-          Two-Column Layout:
-          - Left column wrapper has full height of the grid row.
-          - Inner left element has sticky positioning with top-28.
-          - It remains firmly pinned to the left until all 3 pillars have scrolled by.
-        */}
+        {/* Mobile / Tablet Quick Jump Tabs */}
+        <div className="flex lg:hidden gap-2 overflow-x-auto pb-2 mb-6 -mx-1 px-1">
+          {PILLARS_DATA.map((pillar) => {
+            const isActive = activePillarId === pillar.id;
+            return (
+              <button
+                key={pillar.id}
+                type="button"
+                onClick={() => scrollToPillar(pillar.id)}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+                  isActive
+                    ? "bg-[#0E1320] text-white"
+                    : "bg-white border border-[#E4E2DA] text-[#525A6C]"
+                }`}
+              >
+                {pillar.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+
         <div
           ref={containerRef}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 relative"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 relative"
         >
-          {/* Left Column: Persistent Sticky Navigator */}
-          <div className="lg:col-span-5 xl:col-span-4 relative h-full">
-            <div className="lg:sticky lg:top-28 space-y-4">
-              <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xl shadow-zinc-200/50 relative overflow-hidden backdrop-blur-md">
-                {/* Visual Scroll Track on the left edge */}
-                <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-zinc-100">
-                  <motion.div
-                    style={
-                      shouldReduceMotion
-                        ? undefined
-                        : { height: progressHeight }
-                    }
-                    className="w-full bg-gradient-to-b from-indigo-500 to-indigo-600 origin-top shadow-[0_0_8px_rgba(79,70,229,0.5)]"
-                  />
-                </div>
+          {/* Desktop Sticky Rail */}
+          <aside className="hidden lg:block lg:col-span-4 relative">
+            <div className="sticky top-28 rounded-3xl border border-[#E4E2DA] bg-white p-6 relative overflow-hidden">
+              <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#ECEAE2]">
+                <motion.div
+                  style={
+                    shouldReduceMotion ? undefined : { height: progressHeight }
+                  }
+                  className="w-full bg-[#2544E8] origin-top"
+                />
+              </div>
 
-                {/* Header row */}
-                <div className="flex items-center justify-between pl-3 mb-5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                      Core Principles
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
-                    0{activeIndex + 1} / 0{PILLARS_DATA.length}
-                  </span>
-                </div>
-
-                {/* 3 Pillar Navigator Buttons */}
-                <div className="space-y-2 pl-3">
-                  {PILLARS_DATA.map((pillar) => {
-                    const isActive = activePillarId === pillar.id;
-                    return (
-                      <button
-                        key={pillar.id}
-                        type="button"
-                        onClick={() => scrollToPillar(pillar.id)}
-                        className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-300 relative group cursor-pointer ${
-                          isActive
-                            ? "bg-indigo-50/70 border-indigo-200/90 text-zinc-950 shadow-xs ring-1 ring-indigo-500/10"
-                            : "bg-transparent border-transparent text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span
-                            className={`text-[10px] font-bold tracking-wider uppercase transition-colors ${
-                              isActive
-                                ? "text-indigo-600 font-semibold"
-                                : "text-zinc-400 group-hover:text-zinc-600"
-                            }`}
-                          >
-                            {pillar.number} · {pillar.tag}
-                          </span>
-                          {isActive && (
-                            <span className="size-2 rounded-full bg-indigo-600 animate-pulse" />
-                          )}
-                        </div>
-                        <div className="text-sm font-semibold leading-tight text-zinc-900">
-                          {pillar.title.split("&")[0]}
-                        </div>
-
-                        {/* Quick preview under active item */}
-                        {isActive && (
-                          <motion.p
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="text-[11px] text-indigo-700/80 font-medium mt-1.5 leading-snug line-clamp-1"
-                          >
-                            {pillar.badge} • Verified
-                          </motion.p>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Dynamic Reliability Matrix: Updates with Active Pillar */}
-                <div className="mt-6 pt-5 border-t border-zinc-100 pl-3">
-                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-3">
-                    <span>Live Verification</span>
-                    <span className="flex items-center gap-1 text-[10px] text-emerald-600 font-mono">
-                      <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      Active
-                    </span>
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activePillar.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.22 }}
-                      className="space-y-2 text-xs"
+              <div className="pl-2 space-y-1.5">
+                {PILLARS_DATA.map((pillar) => {
+                  const isActive = activePillarId === pillar.id;
+                  return (
+                    <button
+                      key={pillar.id}
+                      type="button"
+                      onClick={() => scrollToPillar(pillar.id)}
+                      className={`w-full text-left p-3.5 rounded-xl transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-[#EDF1FE] text-[#0E1320]"
+                          : "text-[#525A6C] hover:bg-[#F7F6F2] hover:text-[#0E1320]"
+                      }`}
                     >
-                      {activePillar.systemGuarantees.map((item) => (
-                        <div
-                          key={item.label}
-                          className="flex justify-between items-center py-1 px-2 rounded-lg bg-zinc-50/80 border border-zinc-100"
-                        >
-                          <span className="text-[10px] font-semibold text-zinc-500">
-                            {item.label}:
-                          </span>
-                          <span
-                            className={`font-semibold font-mono text-[11px] ${
-                              item.highlight
-                                ? "text-emerald-700"
-                                : "text-zinc-800"
-                            }`}
-                          >
-                            {item.value}
-                          </span>
-                        </div>
-                      ))}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-heading text-sm font-bold">
+                          {pillar.shortLabel}
+                        </span>
+                        {isActive && (
+                          <span className="size-2 rounded-full bg-[#2544E8]" />
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-[#6A7285] line-clamp-1">
+                        {pillar.badge}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
 
-                {/* Direct Jump Indicator */}
-                <div className="mt-4 pt-3 border-t border-zinc-100/80 pl-3 flex items-center justify-between text-[11px] text-zinc-400">
-                  <span>Scroll to advance pillars</span>
-                  <span className="font-mono text-indigo-600 font-semibold">
-                    ↓ 3 Core Pillars
-                  </span>
+              <div className="mt-6 pt-5 border-t border-[#ECEAE2] pl-2">
+                <div className="text-xs font-semibold text-[#6A7285] mb-3">
+                  Active Safeguards
                 </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activePillar.id}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-2 text-xs"
+                  >
+                    {activePillar.guarantees.map((item) => (
+                      <div
+                        key={item.label}
+                        className="flex justify-between items-center py-1.5 px-2.5 rounded-lg bg-[#FBFAF7]"
+                      >
+                        <span className="text-[#525A6C]">{item.label}</span>
+                        <span
+                          className={`font-semibold ${
+                            item.highlight ? "text-[#0D9468]" : "text-[#0E1320]"
+                          }`}
+                        >
+                          {item.value}
+                        </span>
+                      </div>
+                    ))}
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
-          </div>
+          </aside>
 
-          {/* Right Column: 3 Pillar Cards with Staggered Scroll Animations */}
-          <div className="lg:col-span-7 xl:col-span-8 space-y-12 lg:space-y-16">
+          {/* Right Column: Pillar Detail Cards */}
+          <div className="lg:col-span-8 space-y-8 lg:space-y-10">
             {PILLARS_DATA.map((pillar) => (
               <PillarCard
                 key={pillar.id}
