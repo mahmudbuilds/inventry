@@ -165,8 +165,8 @@ export function HeroDashboardDemo() {
   return (
     <div className="bg-[#FDF9FA] text-[#1B2021] text-left">
       {/* Mobile Tab Switcher inside Demo (< md) */}
-      <div className="flex md:hidden items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#EDE1E4] bg-white">
-        <div className="flex items-center gap-1.5 min-w-0">
+      <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2.5 border-b border-[#EDE1E4] bg-white">
+        <div className="flex items-center gap-1.5 shrink-0">
           <div className="size-6 rounded-lg bg-[#1B2021] flex items-center justify-center p-1 shrink-0">
             <Image
               src={logo}
@@ -176,12 +176,12 @@ export function HeroDashboardDemo() {
               className="size-3.5 object-contain"
             />
           </div>
-          <span className="font-heading text-xs font-bold text-[#1B2021] truncate">
-            Northgate Supply
+          <span className="hidden xs:inline sm:inline font-heading text-xs font-bold text-[#1B2021]">
+            Inventry
           </span>
         </div>
 
-        <div className="flex items-center gap-1 rounded-full bg-[#FAF3F5] border border-[#EDE1E4] p-0.5">
+        <div className="flex items-center gap-0.5 rounded-full bg-[#FAF3F5] border border-[#EDE1E4] p-0.5">
           {navItems.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -189,7 +189,7 @@ export function HeroDashboardDemo() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                className={`relative rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   active ? "text-white" : "text-[#4B505E]"
                 }`}
               >
