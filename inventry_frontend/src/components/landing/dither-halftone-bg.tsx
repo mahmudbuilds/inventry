@@ -151,30 +151,33 @@ const FRAGMENT_SHADER = `
     float aa = max(1.0 / cellPx, 0.06);
     float dotMask = 1.0 - smoothstep(radius - aa, radius + aa, dist);
 
-    // Refined obsidian studio palette with volumetric under-glow
-    vec3 bg = vec3(0.027, 0.035, 0.058); // #07090F
+    // Coolors editorial palette: #1B2021 obsidian, #30343F charcoal, #89023E burgundy, #EA638C rose, #FFD9DA blush
+    vec3 bg = vec3(0.086, 0.102, 0.106); // deep #161A1B harmonizing with #1B2021
+    vec3 charcoal = vec3(0.188, 0.204, 0.247); // #30343F
+    vec3 burgundy = vec3(0.537, 0.008, 0.243); // #89023E
+    vec3 rose = vec3(0.918, 0.388, 0.549); // #EA638C
+    vec3 blush = vec3(1.000, 0.851, 0.855); // #FFD9DA
+
     vec3 glowCol;
     vec3 dotCol;
 
     if (u_variant < 0.5) {
-      vec3 deepCobalt = vec3(0.11, 0.21, 0.64);
-      vec3 brightCobalt = vec3(0.28, 0.46, 0.96);
-      vec3 silverIce = vec3(0.76, 0.85, 1.00);
-      glowCol = mix(bg, deepCobalt, pow(field, 1.6) * 0.42);
-      dotCol = mix(deepCobalt, brightCobalt, smoothstep(0.22, 0.72, field));
-      dotCol = mix(dotCol, silverIce, smoothstep(0.66, 0.98, field) * 0.78);
+      glowCol = mix(bg, charcoal, smoothstep(0.05, 0.55, field) * 0.65);
+      glowCol = mix(glowCol, burgundy, pow(field, 1.55) * 0.42);
+      dotCol = mix(charcoal, burgundy, smoothstep(0.14, 0.48, field));
+      dotCol = mix(dotCol, rose, smoothstep(0.42, 0.80, field));
+      dotCol = mix(dotCol, blush, smoothstep(0.76, 0.99, field) * 0.72);
     } else {
-      vec3 deepIndigo = vec3(0.10, 0.20, 0.56);
-      vec3 mutedTeal = vec3(0.14, 0.54, 0.56);
-      vec3 coolMist = vec3(0.70, 0.86, 0.94);
-      glowCol = mix(bg, deepIndigo, pow(field, 1.6) * 0.36);
-      dotCol = mix(deepIndigo, mutedTeal, smoothstep(0.25, 0.75, field));
-      dotCol = mix(dotCol, coolMist, smoothstep(0.68, 0.98, field) * 0.68);
+      glowCol = mix(bg, charcoal, smoothstep(0.05, 0.58, field) * 0.60);
+      glowCol = mix(glowCol, burgundy, pow(field, 1.65) * 0.36);
+      dotCol = mix(charcoal, burgundy, smoothstep(0.16, 0.52, field));
+      dotCol = mix(dotCol, rose, smoothstep(0.48, 0.84, field) * 0.92);
+      dotCol = mix(dotCol, blush, smoothstep(0.78, 0.99, field) * 0.62);
     }
 
     // Subtle filmic grain on the background surface itself
     float surfaceNoise = (dither - 0.5) * 0.015;
-    vec3 color = mix(glowCol + surfaceNoise, dotCol, dotMask * smoothstep(0.06, 0.28, modulated) * 0.88);
+    vec3 color = mix(glowCol + surfaceNoise, dotCol, dotMask * smoothstep(0.06, 0.28, modulated) * 0.90);
 
     // Soft top and bottom vertical edge feathering into adjacent sections
     float edgeFade = smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.94, uv.y);
@@ -405,7 +408,7 @@ export function DitherHalftoneBg({
     resize2d();
 
     const draw2d = (t: number) => {
-      ctx.fillStyle = "#07090F";
+      ctx.fillStyle = "#161A1B";
       ctx.fillRect(0, 0, width, height);
       const pitch = 7;
       const cols = Math.ceil(width / pitch);
@@ -433,9 +436,10 @@ export function DitherHalftoneBg({
           const v = Math.max(0, Math.min(1, wave * 0.55 + env * 0.65));
           if (v < 0.14) continue;
           const r = Math.min(2.4, v ** 1.4 * 2.4);
-          ctx.fillStyle = isHero
-            ? `rgba(110, 146, 255, ${(v * 0.65).toFixed(3)})`
-            : `rgba(82, 168, 174, ${(v * 0.58).toFixed(3)})`;
+          ctx.fillStyle =
+            v > 0.62
+              ? `rgba(234, 99, 140, ${(v * 0.68).toFixed(3)})`
+              : `rgba(137, 2, 62, ${(v * 0.78).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(x, y, r, 0, TWO_PI);
           ctx.fill();
@@ -473,15 +477,15 @@ export function DitherHalftoneBg({
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#07090F] ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#161A1B] ${className}`}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
       {/* Subtle architectural vignette keeping text calm and legible */}
       <div
         className={
           variant === "hero"
-            ? "absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_26%,rgba(7,9,15,0.22)_0%,rgba(7,9,15,0.52)_72%,rgba(7,9,15,0.86)_100%)]"
-            : "absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_40%,rgba(7,9,15,0.28)_0%,rgba(7,9,15,0.58)_76%,rgba(7,9,15,0.88)_100%)]"
+            ? "absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_26%,rgba(22,26,27,0.22)_0%,rgba(22,26,27,0.52)_72%,rgba(22,26,27,0.88)_100%)]"
+            : "absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_40%,rgba(22,26,27,0.28)_0%,rgba(22,26,27,0.58)_76%,rgba(22,26,27,0.88)_100%)]"
         }
       />
     </div>
