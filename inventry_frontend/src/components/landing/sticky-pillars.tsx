@@ -20,6 +20,12 @@ import { useEffect, useRef, useState } from "react";
 import heroWarehouse from "@/assets/hero-warehouse.jpg";
 import networkNodes from "@/assets/network-nodes.jpg";
 
+import {
+  ParallaxMedia,
+  ScrollReveal,
+  SMOOTH_EASE,
+} from "@/components/landing/motion-primitives";
+
 interface PillarItem {
   id: string;
   shortLabel: string;
@@ -63,97 +69,99 @@ const PILLARS_DATA: PillarItem[] = [
   {
     id: "accuracy",
     shortLabel: "Stock Accuracy",
-    title: "Zero double-selling and accurate stock balances",
+    title: "No double-selling. Counts stay accurate.",
     summary:
-      "When team members or order channels update items at the same time, Inventry processes every change cleanly in order—so your available count never drops below zero.",
+      "When two people update the same product at once, Inventry applies each change in order so your stock never drops below zero.",
     badge: "Oversell Protection",
     image: heroWarehouse,
     imageAlt: "Automated warehouse storage modules with guided inventory carts",
     imageCaption: "Safe stock checks on every outbound dispatch",
     icon: PackageCheckIcon,
     metrics: [
-      { label: "Overselling Incidents", value: "0.00%" },
-      { label: "Order Validation", value: "Instant" },
-      { label: "Stock Accuracy", value: "99.9%" },
+      { label: "Overselling", value: "0.00%" },
+      { label: "Stock Checks", value: "Instant" },
+      { label: "Accuracy", value: "99.9%" },
     ],
     guarantees: [
       { label: "Stock accuracy", value: "Verified", highlight: true },
       { label: "Negative balances", value: "Blocked" },
-      { label: "Movement trail", value: "Full history" },
+      { label: "Movement log", value: "Full history" },
     ],
     details: [
-      "Outbound dispatches check available stock before saving so items are never oversold.",
-      "Every stock change records the team member, timestamp, quantity, and optional notes.",
-      "Clear status badges mark every product as Healthy, Low Stock, or Out of Stock.",
+      "Outbound orders check available stock before saving so nothing gets oversold.",
+      "Every update logs who made it, when it happened, how many moved, and any note you add.",
+      "Each product shows a clear Healthy, Low Stock, or Out of Stock status.",
     ],
   },
   {
     id: "reordering",
     shortLabel: "Reorder Alerts",
-    title: "Low-stock warnings before shelves run empty",
+    title: "Low-stock warnings before shelves empty",
     summary:
-      "Set a custom reorder point for every product. The moment on-hand quantity drops to or below that level, Inventry highlights it on your dashboard and low-stock view.",
+      "Pick a reorder level for each product. As soon as your count hits that number, Inventry flags it on your dashboard and low-stock page.",
     badge: "Early Reorder Alerts",
     icon: AlertTriangleIcon,
     metrics: [
-      { label: "Threshold Checks", value: "Automatic" },
+      { label: "Level Checks", value: "Automatic" },
       { label: "Alert Timing", value: "Immediate" },
       { label: "Trend History", value: "30 Days" },
     ],
     guarantees: [
       { label: "Reorder warnings", value: "Real-time", highlight: true },
-      { label: "Monitoring", value: "Continuous" },
+      { label: "Monitoring", value: "Always on" },
       { label: "Supplier details", value: "Linked per item" },
     ],
     details: [
-      "Configure custom reorder thresholds per product based on how fast it sells.",
-      "Open the Low-Stock Analytics page anytime to see every item needing restock.",
-      "Jump straight to the linked supplier's email and phone number to place a reorder.",
+      "Set a different reorder point for each product based on how fast it moves.",
+      "Check the Low-Stock page anytime for a clean list of what needs restocking.",
+      "Open the linked supplier email or phone number right from the product to order more.",
     ],
   },
   {
     id: "permissions",
     shortLabel: "Team Privacy",
-    title: "Private company workspaces with role-based access",
+    title: "A private workspace for your company",
     summary:
-      "Every business gets its own strictly isolated workspace. Administrators control company settings and staff accounts, while staff focus on daily catalog and stock work.",
+      "Your company gets its own separate workspace. Admins handle settings and staff accounts, while staff focus on products and daily stock.",
     badge: "Private Workspace",
     image: networkNodes,
     imageAlt:
       "Isolated architectural workspace modules connected cleanly across operations",
-    imageCaption: "Isolated company records and role-based permissions",
+    imageCaption: "Private company records and role-based access",
     icon: ShieldCheckIcon,
     metrics: [
-      { label: "Workspace Isolation", value: "100%" },
+      { label: "Workspace Privacy", value: "100%" },
       { label: "Team Roles", value: "Admin & Staff" },
-      { label: "Account Security", value: "Encrypted" },
+      { label: "Accounts", value: "Protected" },
     ],
     guarantees: [
-      { label: "Company privacy", value: "Strictly isolated", highlight: true },
+      { label: "Company data", value: "Private", highlight: true },
       { label: "Role permissions", value: "Admin & Staff" },
-      { label: "Sign-in protection", value: "100% Secure" },
+      { label: "Sign-in protection", value: "Enabled" },
     ],
     details: [
-      "Your products, suppliers, and stock history are completely private to your company.",
-      "Admins can add team members and require a fresh password on first sign-in.",
-      "Staff members can browse catalogs and log stock movements with full accountability.",
+      "Products, suppliers, and stock logs stay private to your business.",
+      "Admins add team members and can require a fresh password on first sign-in.",
+      "Staff browse products and log stock changes with their name attached to every entry.",
     ],
   },
 ];
 
 function ThresholdAlertVisual() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div className="mt-6 rounded-2xl border border-[#EDE1E4] bg-[#FAF3F5] overflow-hidden">
       <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#EDE1E4] bg-white text-xs">
         <span className="font-semibold text-[#1B2021]">
-          Reorder Threshold Monitor
+          Reorder Level Watch
         </span>
         <span className="font-medium text-amber-700">
           2 items need attention
         </span>
       </div>
       <div className="divide-y divide-[#F2E7EA]">
-        {THRESHOLD_PREVIEW_ITEMS.map((item) => {
+        {THRESHOLD_PREVIEW_ITEMS.map((item, idx) => {
           const ratio = Math.min(
             100,
             Math.round((item.qty / Math.max(item.reorder * 2, 1)) * 100),
@@ -177,9 +185,17 @@ function ThresholdAlertVisual() {
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <div className="w-24 h-2 rounded-full bg-[#EFE3E6] overflow-hidden">
-                  <div
+                  <motion.div
+                    initial={shouldReduceMotion ? false : { scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true, amount: 0.4 }}
+                    transition={{
+                      duration: 0.7,
+                      delay: 0.1 + idx * 0.1,
+                      ease: SMOOTH_EASE,
+                    }}
                     style={{ width: `${Math.max(ratio, isOut ? 4 : 12)}%` }}
-                    className={`h-full rounded-full ${
+                    className={`h-full rounded-full origin-left ${
                       isOut
                         ? "bg-rose-500"
                         : isLow
@@ -236,10 +252,12 @@ function PillarCard({
     <motion.article
       id={`pillar-${pillar.id}`}
       ref={cardRef}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      initial={
+        shouldReduceMotion ? false : { opacity: 0, y: 26, filter: "blur(4px)" }
+      }
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration: 0.65, ease: SMOOTH_EASE }}
       className={`scroll-mt-28 lg:scroll-mt-32 rounded-2xl sm:rounded-3xl border bg-white p-6 sm:p-8 lg:p-10 transition-all duration-300 ${
         isActive
           ? "border-[#89023E]/35 shadow-[0_20px_50px_-24px_rgba(27,32,33,0.14)]"
@@ -250,7 +268,7 @@ function PillarCard({
       <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#F2E7EA]">
         <div className="flex items-start gap-3.5 max-w-xl">
           <div
-            className={`size-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+            className={`size-11 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-300 ${
               isActive
                 ? "bg-[#89023E] text-white"
                 : "bg-[#FDF9FA] text-[#1B2021] border border-[#EDE1E4]"
@@ -275,7 +293,7 @@ function PillarCard({
       {/* Media or Live UI Visual */}
       {pillar.image ? (
         <div className="mt-6 rounded-2xl overflow-hidden border border-[#EDE1E4] relative bg-[#1B2021]">
-          <div className="relative w-full aspect-[16/9]">
+          <ParallaxMedia range={20} className="w-full aspect-[16/9]">
             <Image
               src={pillar.image}
               alt={pillar.imageAlt || pillar.title}
@@ -283,7 +301,7 @@ function PillarCard({
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 720px"
               className="object-cover object-center"
             />
-          </div>
+          </ParallaxMedia>
           {pillar.imageCaption && (
             <div className="px-4 py-2.5 bg-[#22262E] text-xs font-medium text-slate-200 border-t border-white/10">
               {pillar.imageCaption}
@@ -364,15 +382,15 @@ export function StickyPillars() {
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Heading */}
-        <div className="max-w-2xl mb-10 sm:mb-14">
+        <ScrollReveal className="max-w-2xl mb-10 sm:mb-14">
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#1B2021] leading-[1.08]">
-            Built for daily reliability on the warehouse floor
+            Built for daily warehouse work
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#4B505E] leading-relaxed">
-            Keep every product count accounted for, catch low-stock shelves
-            early, and give your whole team clear role-based access.
+            Keep your product counts accurate, catch low shelves before they run
+            out, and keep every team member in the right role.
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Mobile / Tablet Quick Jump Tabs */}
         <div className="flex lg:hidden gap-2 overflow-x-auto pb-2 mb-6 -mx-1 px-1">
@@ -383,13 +401,20 @@ export function StickyPillars() {
                 key={pillar.id}
                 type="button"
                 onClick={() => scrollToPillar(pillar.id)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+                className={`relative shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   isActive
-                    ? "bg-[#1B2021] text-white"
+                    ? "text-white"
                     : "bg-white border border-[#EDE1E4] text-[#4B505E]"
                 }`}
               >
-                {pillar.shortLabel}
+                {isActive && (
+                  <motion.span
+                    layoutId="activePillarMobile"
+                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-[#1B2021]"
+                  />
+                )}
+                <span className="relative z-10">{pillar.shortLabel}</span>
               </button>
             );
           })}
@@ -419,21 +444,35 @@ export function StickyPillars() {
                       key={pillar.id}
                       type="button"
                       onClick={() => scrollToPillar(pillar.id)}
-                      className={`w-full text-left p-3.5 rounded-xl transition-colors cursor-pointer ${
+                      className={`relative w-full text-left p-3.5 rounded-xl transition-colors cursor-pointer ${
                         isActive
-                          ? "bg-[#FFF0F2] text-[#1B2021]"
+                          ? "text-[#1B2021]"
                           : "text-[#4B505E] hover:bg-[#FDF9FA] hover:text-[#1B2021]"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      {isActive && (
+                        <motion.span
+                          layoutId="activePillarRail"
+                          transition={{
+                            type: "spring",
+                            stiffness: 320,
+                            damping: 30,
+                          }}
+                          className="absolute inset-0 rounded-xl bg-[#FFF0F2]"
+                        />
+                      )}
+                      <div className="relative z-10 flex items-center justify-between gap-2">
                         <span className="font-heading text-sm font-bold">
                           {pillar.shortLabel}
                         </span>
                         {isActive && (
-                          <span className="size-2 rounded-full bg-[#89023E]" />
+                          <motion.span
+                            layoutId="activePillarDot"
+                            className="size-2 rounded-full bg-[#89023E]"
+                          />
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-[#686D7A] line-clamp-1">
+                      <p className="relative z-10 mt-1 text-xs text-[#686D7A] line-clamp-1">
                         {pillar.badge}
                       </p>
                     </button>
@@ -443,15 +482,15 @@ export function StickyPillars() {
 
               <div className="mt-6 pt-5 border-t border-[#F2E7EA] pl-2">
                 <div className="text-xs font-semibold text-[#686D7A] mb-3">
-                  Active Safeguards
+                  Built-In Checks
                 </div>
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activePillar.id}
-                    initial={{ opacity: 0, y: 4 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.2 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: SMOOTH_EASE }}
                     className="space-y-2 text-xs"
                   >
                     {activePillar.guarantees.map((item) => (
