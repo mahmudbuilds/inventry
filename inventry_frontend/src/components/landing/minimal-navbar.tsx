@@ -1,10 +1,15 @@
 "use client";
 
 import { ArrowRightIcon, MenuIcon, XIcon } from "lucide-react";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import logo from "@/assets/logo.png";
 
 interface MinimalNavbarProps {
@@ -16,105 +21,170 @@ interface MinimalNavbarProps {
   } | null;
 }
 
+const NAV_LINKS = [
+  { href: "#engine", label: "Simulator" },
+  { href: "#analytics", label: "Analytics" },
+  { href: "#pillars", label: "Reliability" },
+  { href: "#features", label: "Features" },
+  { href: "#workflow", label: "How It Works" },
+  { href: "#faq", label: "FAQ" },
+];
+
 export function MinimalNavbar({ user }: MinimalNavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [surface, setSurface] = useState<"top" | "hero-scrolled" | "light">(
+    "top",
+  );
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    setIsScrolled(latest > 30);
+    const heroEl = document.getElementById("hero-section");
+    const heroBottom = heroEl ? heroEl.offsetHeight - 72 : 680;
+
+    if (latest <= 24) {
+      setSurface("top");
+    } else if (latest < heroBottom) {
+      setSurface("hero-scrolled");
+    } else {
+      setSurface("light");
+    }
   });
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const isLight = surface === "light";
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-white/85 backdrop-blur-xl border-b border-zinc-200/80 shadow-xs py-3"
-          : "bg-transparent py-5"
+        surface === "top"
+          ? "bg-transparent py-4 sm:py-5"
+          : surface === "hero-scrolled"
+            ? "bg-[#080C16]/82 backdrop-blur-xl border-b border-white/10 py-3"
+            : "bg-[#F7F6F2]/92 backdrop-blur-xl border-b border-[#E4E2DA] shadow-[0_1px_12px_rgba(9,13,22,0.04)] py-3"
       }`}
     >
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand - Exactly matches dashboard sidebar */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-white border border-zinc-200/90 shadow-xs p-1 transition-transform group-hover:scale-105">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Brand lockup */}
+        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          <div
+            className={`flex size-9 items-center justify-center rounded-xl border p-1.5 transition-all duration-200 group-hover:scale-105 ${
+              isLight
+                ? "bg-white border-[#E4E2DA] shadow-2xs"
+                : "bg-white/10 border-white/15 backdrop-blur-md"
+            }`}
+          >
             <Image
               src={logo}
               alt="Inventry Logo"
-              width={26}
-              height={26}
-              className="h-6 w-6 object-contain"
+              width={24}
+              height={24}
+              className="h-5 w-5 object-contain"
             />
           </div>
-          <div className="flex flex-col">
-            <span className="text-base font-semibold tracking-tight text-zinc-900 font-sans">
-              Inventry
-            </span>
-          </div>
+          <span
+            className={`font-heading text-lg font-bold tracking-tight transition-colors ${
+              isLight ? "text-[#0E1320]" : "text-white"
+            }`}
+          >
+            Inventry
+          </span>
         </Link>
 
-        {/* Anchor Navigation */}
-        <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-600">
-          <a href="#engine" className="transition-colors hover:text-indigo-600">
-            Simulator
-          </a>
-          <a href="#analytics" className="transition-colors hover:text-indigo-600">
-            Analytics
-          </a>
-          <a href="#pillars" className="transition-colors hover:text-indigo-600">
-            Reliability
-          </a>
-          <a href="#features" className="transition-colors hover:text-indigo-600">
-            Features
-          </a>
-          <a href="#workflow" className="transition-colors hover:text-indigo-600">
-            How It Works
-          </a>
-          <a href="#faq" className="transition-colors hover:text-indigo-600">
-            FAQ
-          </a>
+        {/* Desktop navigation */}
+        <nav
+          aria-label="Primary"
+          className="hidden lg:flex items-center gap-7 text-[13px] font-medium"
+        >
+          {NAV_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className={`transition-colors ${
+                isLight
+                  ? "text-[#525A6C] hover:text-[#0E1320]"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
-        {/* Actions / Session */}
-        <div className="hidden md:flex items-center gap-4">
+        {/* Desktop actions */}
+        <div className="hidden md:flex items-center gap-3">
           {user ? (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-zinc-600 font-mono">
+              <span
+                className={`text-xs font-medium max-w-[140px] truncate ${
+                  isLight ? "text-[#525A6C]" : "text-slate-300"
+                }`}
+              >
                 {user.name}
               </span>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#2544E8] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1D36C4] active:scale-[0.98]"
               >
-                <span>Dashboard</span>
-                <ArrowRightIcon className="size-3" />
+                <span>Open Dashboard</span>
+                <ArrowRightIcon className="size-3.5" />
               </Link>
             </div>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <Link
                 href="/login"
-                className="text-xs font-medium text-zinc-600 hover:text-zinc-950 transition-colors px-2.5 py-1"
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                  isLight
+                    ? "text-[#2A3142] hover:bg-black/5 hover:text-[#0E1320]"
+                    : "text-slate-200 hover:bg-white/10 hover:text-white"
+                }`}
               >
                 Sign In
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.98]"
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition active:scale-[0.98] ${
+                  isLight
+                    ? "bg-[#0E1320] text-white hover:bg-[#2544E8]"
+                    : "bg-white text-[#090D16] hover:bg-slate-100"
+                }`}
               >
-                <span>Sign Up</span>
-                <ArrowRightIcon className="size-3" />
+                <span>Get Started</span>
+                <ArrowRightIcon className="size-3.5" />
               </Link>
             </div>
           )}
         </div>
 
-        {/* Mobile menu button */}
-        <div className="flex md:hidden">
+        {/* Mobile menu trigger */}
+        <div className="flex lg:hidden items-center gap-2">
+          {!user && (
+            <Link
+              href="/signup"
+              className={`md:hidden inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                isLight ? "bg-[#0E1320] text-white" : "bg-white text-[#090D16]"
+              }`}
+            >
+              Sign Up
+            </Link>
+          )}
           <button
             type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 text-zinc-600 hover:text-zinc-950"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className={`inline-flex size-10 items-center justify-center rounded-xl border transition-colors ${
+              isLight
+                ? "border-[#E4E2DA] bg-white text-[#0E1320] hover:bg-black/5"
+                : "border-white/15 bg-white/10 text-white hover:bg-white/15"
+            }`}
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? (
               <XIcon className="size-5" />
@@ -125,60 +195,82 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="md:hidden border-b border-zinc-200 bg-white/95 backdrop-blur-2xl px-6 py-6 space-y-4 shadow-xl"
-        >
-          <div className="flex flex-col space-y-3 text-sm">
-            {["engine", "analytics", "pillars", "features", "workflow", "faq"].map((sec) => (
-              <button
-                key={sec}
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  document
-                    .getElementById(sec)
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="text-left capitalize text-zinc-700 hover:text-indigo-600 py-1 font-medium"
-              >
-                {sec === "pillars" ? "Reliability" : sec}
-              </button>
-            ))}
-          </div>
+      {/* Mobile & Tablet Navigation Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className={`lg:hidden mt-3 mx-4 rounded-2xl border p-5 shadow-2xl backdrop-blur-2xl ${
+              isLight
+                ? "border-[#E4E2DA] bg-white/98 text-[#0E1320]"
+                : "border-white/15 bg-[#0D1322]/96 text-white"
+            }`}
+          >
+            <nav className="grid grid-cols-2 gap-1.5" aria-label="Mobile">
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                    isLight
+                      ? "text-[#3B4254] hover:bg-[#F7F6F2] hover:text-[#0E1320]"
+                      : "text-slate-200 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
 
-          <div className="pt-4 border-t border-zinc-100 flex flex-col gap-2">
-            {user ? (
-              <Link
-                href="/dashboard"
-                className="flex items-center justify-center gap-2 rounded-full bg-indigo-600 py-2.5 text-xs font-semibold text-white"
-              >
-                <span>Open Dashboard</span>
-                <ArrowRightIcon className="size-3.5" />
-              </Link>
-            ) : (
-              <>
+            <div
+              className={`mt-4 pt-4 border-t flex flex-col sm:flex-row gap-2.5 ${
+                isLight ? "border-[#E4E2DA]" : "border-white/10"
+              }`}
+            >
+              {user ? (
                 <Link
-                  href="/login"
-                  className="flex items-center justify-center rounded-full border border-zinc-200 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                  href="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#2544E8] py-2.5 text-sm font-semibold text-white"
                 >
-                  Sign In
+                  <span>Open Dashboard</span>
+                  <ArrowRightIcon className="size-4" />
                 </Link>
-                <Link
-                  href="/signup"
-                  className="flex items-center justify-center gap-1.5 rounded-full bg-indigo-600 py-2.5 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20"
-                >
-                  <span>Sign Up</span>
-                  <ArrowRightIcon className="size-3.5" />
-                </Link>
-              </>
-            )}
-          </div>
-        </motion.div>
-      )}
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex flex-1 items-center justify-center rounded-full border py-2.5 text-sm font-semibold transition-colors ${
+                      isLight
+                        ? "border-[#E4E2DA] text-[#0E1320] hover:bg-[#F7F6F2]"
+                        : "border-white/20 text-white hover:bg-white/10"
+                    }`}
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/signup"
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-semibold transition-colors ${
+                      isLight
+                        ? "bg-[#0E1320] text-white hover:bg-[#2544E8]"
+                        : "bg-white text-[#090D16] hover:bg-slate-100"
+                    }`}
+                  >
+                    <span>Create Account</span>
+                    <ArrowRightIcon className="size-4" />
+                  </Link>
+                </>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
