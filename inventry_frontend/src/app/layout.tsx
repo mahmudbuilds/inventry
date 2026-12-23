@@ -1,30 +1,23 @@
 import type { Metadata } from "next";
-import {
-  Bricolage_Grotesque,
-  Golos_Text,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
-const bricolageHeading = Bricolage_Grotesque({
+const geistSans = Geist({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
-const golosBody = Golos_Text({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const geistHeading = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -45,9 +38,9 @@ export default function RootLayout({
       lang="en"
       className={cn(
         "h-full scroll-smooth antialiased font-sans",
-        golosBody.variable,
-        bricolageHeading.variable,
-        jetbrainsMono.variable,
+        geistSans.variable,
+        geistHeading.variable,
+        geistMono.variable,
       )}
     >
       <body className="min-h-full bg-background text-foreground antialiased selection:bg-[#2544E8] selection:text-white">

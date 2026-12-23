@@ -241,12 +241,14 @@
   html {
     @apply font-sans;
     text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-heading);
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   a:focus-visible,
