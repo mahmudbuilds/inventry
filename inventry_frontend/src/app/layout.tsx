@@ -43,7 +43,7 @@ export default function RootLayout({
         geistMono.variable,
       )}
     >
-      <body className="min-h-full bg-background text-foreground antialiased selection:bg-[#2544E8] selection:text-white">
+      <body className="min-h-full bg-background text-foreground antialiased selection:bg-[#89023E] selection:text-white">
         {children}
         <Toaster position="top-right" richColors />
       </body>
