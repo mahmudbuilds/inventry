@@ -69,28 +69,26 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
   }, []);
 
   useEffect(() => {
-    const sections = NAV_LINKS.map((link) =>
-      document.getElementById(link.id),
-    ).filter((el): el is HTMLElement => el !== null);
-
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
+    const updateActiveSection = () => {
+      const offset = 180;
+      let current = "";
+      for (const link of NAV_LINKS) {
+        const el = document.getElementById(link.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= offset && rect.bottom > offset) {
+          current = link.id;
+          break;
         }
-      },
-      { rootMargin: "-30% 0px -55% 0px", threshold: [0.1, 0.3, 0.6] },
-    );
+      }
+      if (current) {
+        setActiveSection(current);
+      }
+    };
 
-    for (const section of sections) {
-      observer.observe(section);
-    }
-    return () => observer.disconnect();
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    return () => window.removeEventListener("scroll", updateActiveSection);
   }, []);
 
   const isLight = surface === "light";
