@@ -484,8 +484,8 @@ export function DitherHalftoneBg({
       <div
         className={
           variant === "hero"
-            ? "absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_26%,rgba(22,26,27,0.22)_0%,rgba(22,26,27,0.52)_72%,rgba(22,26,27,0.88)_100%)]"
-            : "absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_40%,rgba(22,26,27,0.28)_0%,rgba(22,26,27,0.58)_76%,rgba(22,26,27,0.88)_100%)]"
+            ? "absolute inset-0 bg-[radial-gradient(ellipse_62%_44%_at_50%_27%,rgba(22,26,27,0.54)_0%,rgba(22,26,27,0.42)_58%,rgba(22,26,27,0.86)_100%)]"
+            : "absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_38%,rgba(22,26,27,0.56)_0%,rgba(22,26,27,0.48)_64%,rgba(22,26,27,0.88)_100%)]"
         }
       />
     </div>
