@@ -26,7 +26,7 @@ export function MinimalClosing() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="relative overflow-hidden bg-[#07090F] text-white pt-24 pb-12 sm:pt-32 sm:pb-16 px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden bg-[#161A1B] text-white pt-24 pb-12 sm:pt-32 sm:pb-16 px-4 sm:px-6 lg:px-8">
       {/* Animated Bayer-dithered / halftone moving footer background */}
       <DitherHalftoneBg variant="footer" />
 
@@ -71,14 +71,14 @@ export function MinimalClosing() {
           >
             <Link
               href="/signup"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#090D16] shadow-[0_12px_32px_-8px_rgba(16,185,129,0.45)] transition hover:bg-slate-100 active:scale-[0.98]"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_12px_32px_-8px_rgba(234,99,140,0.40)] transition hover:bg-[#FFD9DA] active:scale-[0.98]"
             >
               <span>Create Free Account</span>
               <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#0B1120]/65 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/65 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
             >
               <span>Sign In to Dashboard</span>
             </Link>
@@ -161,7 +161,7 @@ export function MinimalClosing() {
                   <span>Real-time sync</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-[#8FB0FF]" />
+                  <span className="size-1.5 rounded-full bg-[#EA638C]" />
                   <span>Protected &amp; encrypted</span>
                 </li>
                 <li className="flex items-center gap-2">

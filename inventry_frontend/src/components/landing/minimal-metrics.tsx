@@ -41,10 +41,10 @@ export function MinimalMetrics() {
   return (
     <section
       id="metrics"
-      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-[#E4E2DA] bg-white"
+      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-[#EDE1E4] bg-white"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-[#E4E2DA] border-y border-[#E4E2DA]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-[#EDE1E4] border-y border-[#EDE1E4]">
           {METRICS.map((item, i) => (
             <motion.div
               key={item.label}
@@ -60,15 +60,15 @@ export function MinimalMetrics() {
                 i % 2 === 0 ? "sm:border-r lg:border-r" : "lg:border-r"
               } ${i < 2 ? "sm:border-b lg:border-b-0" : ""} ${
                 i === 3 ? "lg:border-r-0" : ""
-              } border-[#E4E2DA]`}
+              } border-[#EDE1E4]`}
             >
-              <div className="font-heading text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-[#0E1320]">
+              <div className="font-heading text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-[#1B2021]">
                 {item.value}
               </div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#2544E8] mt-1">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#89023E] mt-1">
                 {item.label}
               </div>
-              <p className="text-sm text-[#525A6C] leading-relaxed">
+              <p className="text-sm text-[#4B505E] leading-relaxed">
                 {item.description}
               </p>
             </motion.div>

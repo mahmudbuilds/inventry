@@ -105,16 +105,16 @@ export function NetworkShowcase() {
   return (
     <section
       id="analytics"
-      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-white border-y border-[#E4E2DA]"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-white border-y border-[#EDE1E4]"
     >
       <div className="max-w-6xl mx-auto">
         {/* Header Row */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14">
           <div className="max-w-2xl">
-            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#1B2021] leading-[1.08]">
               Clear stock intelligence without the spreadsheets
             </h2>
-            <p className="mt-4 text-base sm:text-lg text-[#525A6C] leading-relaxed">
+            <p className="mt-4 text-base sm:text-lg text-[#4B505E] leading-relaxed">
               Every receipt and dispatch feeds directly into your analytics—no
               manual exports, no formula errors, and no waiting until month-end.
             </p>
@@ -124,7 +124,7 @@ export function NetworkShowcase() {
           <div
             role="tablist"
             aria-label="Preview time range"
-            className="inline-flex self-start lg:self-auto rounded-full border border-[#E4E2DA] bg-[#F7F6F2] p-1 text-xs font-semibold"
+            className="inline-flex self-start lg:self-auto rounded-full border border-[#EDE1E4] bg-[#FDF9FA] p-1 text-xs font-semibold"
           >
             {(["7d", "14d", "30d"] as const).map((key) => {
               const active = range === key;
@@ -140,8 +140,8 @@ export function NetworkShowcase() {
                   }}
                   className={`rounded-full px-3.5 py-1.5 transition cursor-pointer ${
                     active
-                      ? "bg-[#0E1320] text-white shadow-2xs"
-                      : "text-[#525A6C] hover:text-[#0E1320]"
+                      ? "bg-[#1B2021] text-white shadow-2xs"
+                      : "text-[#4B505E] hover:text-[#1B2021]"
                   }`}
                 >
                   {key === "7d"
@@ -156,15 +156,15 @@ export function NetworkShowcase() {
         </div>
 
         {/* Interactive Chart & Hairline Module Frame */}
-        <div className="rounded-2xl sm:rounded-3xl border border-[#E4E2DA] bg-[#FBFAF7] overflow-hidden">
+        <div className="rounded-2xl sm:rounded-3xl border border-[#EDE1E4] bg-[#FAF3F5] overflow-hidden">
           {/* Interactive Chart Header */}
-          <div className="p-5 sm:p-8 bg-white border-b border-[#E4E2DA]">
+          <div className="p-5 sm:p-8 bg-white border-b border-[#EDE1E4]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
-                <h3 className="font-heading text-lg sm:text-xl font-bold text-[#0E1320]">
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-[#1B2021]">
                   Inbound Restocks vs. Outbound Dispatches
                 </h3>
-                <p className="text-xs sm:text-sm text-[#6A7285] mt-0.5">
+                <p className="text-xs sm:text-sm text-[#686D7A] mt-0.5">
                   Hover or tap any column to inspect daily movement totals
                   (illustrative sample data)
                 </p>
@@ -175,30 +175,30 @@ export function NetworkShowcase() {
                   <span className="size-2.5 rounded-full bg-[#0D9468]" />
                   <span>Stock In: +{totalIn.toLocaleString()}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#2544E8]">
-                  <span className="size-2.5 rounded-full bg-[#2544E8]" />
+                <div className="flex items-center gap-2 text-[#89023E]">
+                  <span className="size-2.5 rounded-full bg-[#89023E]" />
                   <span>Stock Out: -{totalOut.toLocaleString()}</span>
                 </div>
               </div>
             </div>
 
             {/* Active Bar Readout */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F7F6F2] px-4 py-2.5 text-xs border border-[#ECEAE2]">
-              <span className="font-semibold text-[#0E1320]">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FDF9FA] px-4 py-2.5 text-xs border border-[#F2E7EA]">
+              <span className="font-semibold text-[#1B2021]">
                 Selected Period: {selectedBar.label}
               </span>
               <div className="flex items-center gap-4 font-mono tabular-nums">
                 <span className="text-[#0D9468] font-semibold">
                   +{selectedBar.in} received
                 </span>
-                <span className="text-[#2544E8] font-semibold">
+                <span className="text-[#89023E] font-semibold">
                   -{selectedBar.out} dispatched
                 </span>
               </div>
             </div>
 
             {/* Interactive Bar Chart */}
-            <div className="h-44 sm:h-52 flex items-end justify-between gap-1.5 sm:gap-2.5 pt-4 px-1 border-b border-[#E4E2DA]">
+            <div className="h-44 sm:h-52 flex items-end justify-between gap-1.5 sm:gap-2.5 pt-4 px-1 border-b border-[#EDE1E4]">
               {bars.map((bar, i) => {
                 const isSelected =
                   activeBarIdx === i ||
@@ -226,7 +226,7 @@ export function NetworkShowcase() {
                     <div
                       style={{ height: `${(bar.out / maxBarValue) * 100}%` }}
                       className={`w-full rounded-t-sm transition-colors ${
-                        isSelected ? "bg-[#2544E8]" : "bg-[#2544E8]/55"
+                        isSelected ? "bg-[#89023E]" : "bg-[#89023E]/55"
                       }`}
                     />
                   </button>
@@ -234,7 +234,7 @@ export function NetworkShowcase() {
               })}
             </div>
 
-            <div className="flex justify-between text-[11px] text-[#6A7285] pt-2.5 font-medium">
+            <div className="flex justify-between text-[11px] text-[#686D7A] pt-2.5 font-medium">
               <span>{bars[0]?.label}</span>
               <span>{bars[Math.floor(bars.length / 2)]?.label}</span>
               <span>{bars[bars.length - 1]?.label}</span>
@@ -242,19 +242,19 @@ export function NetworkShowcase() {
           </div>
 
           {/* 4 Analytics Capabilities in Clean Hairline Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E2DA]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EDE1E4]">
             {ANALYTICS_MODULES.map((mod) => (
               <div
                 key={mod.id}
-                className="p-6 sm:p-7 flex flex-col gap-3 sm:odd:border-r sm:border-b lg:border-b-0 border-[#E4E2DA] last:border-b-0"
+                className="p-6 sm:p-7 flex flex-col gap-3 sm:odd:border-r sm:border-b lg:border-b-0 border-[#EDE1E4] last:border-b-0"
               >
-                <div className="size-10 rounded-xl bg-white border border-[#E4E2DA] flex items-center justify-center text-[#2544E8]">
+                <div className="size-10 rounded-xl bg-white border border-[#EDE1E4] flex items-center justify-center text-[#89023E]">
                   <mod.icon className="size-4.5" />
                 </div>
-                <h4 className="font-heading text-base font-bold text-[#0E1320]">
+                <h4 className="font-heading text-base font-bold text-[#1B2021]">
                   {mod.name}
                 </h4>
-                <p className="text-xs sm:text-sm text-[#525A6C] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#4B505E] leading-relaxed">
                   {mod.description}
                 </p>
               </div>

@@ -70,15 +70,15 @@ export function FeaturesBento() {
   return (
     <section
       id="features"
-      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-white border-b border-[#E4E2DA]"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-white border-b border-[#EDE1E4]"
     >
       <div className="max-w-6xl mx-auto">
         {/* Heading */}
         <div className="max-w-2xl mb-12 sm:mb-14">
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#1B2021] leading-[1.08]">
             Everything built into your dashboard from day one
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#525A6C] leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-[#4B505E] leading-relaxed">
             Organize SKUs, record daily arrivals and dispatches, manage
             suppliers, and monitor stock velocity without switching tools.
           </p>
@@ -87,15 +87,15 @@ export function FeaturesBento() {
         {/* Top Asymmetric Feature Showcase */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
           {/* Primary Wide Panel: Catalog & SKU Management */}
-          <div className="lg:col-span-7 rounded-2xl sm:rounded-3xl border border-[#E4E2DA] bg-[#FBFAF7] p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 rounded-2xl sm:rounded-3xl border border-[#EDE1E4] bg-[#FAF3F5] p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
-              <div className="size-11 rounded-xl bg-white border border-[#E4E2DA] flex items-center justify-center text-[#2544E8]">
+              <div className="size-11 rounded-xl bg-white border border-[#EDE1E4] flex items-center justify-center text-[#89023E]">
                 <PackageSearchIcon className="size-5" />
               </div>
-              <h3 className="mt-4 font-heading text-xl sm:text-2xl font-bold text-[#0E1320]">
+              <h3 className="mt-4 font-heading text-xl sm:text-2xl font-bold text-[#1B2021]">
                 Product & SKU Catalog Control
               </h3>
-              <p className="mt-2 text-sm sm:text-base text-[#525A6C] leading-relaxed max-w-xl">
+              <p className="mt-2 text-sm sm:text-base text-[#4B505E] leading-relaxed max-w-xl">
                 Track every item with unique SKUs, categories, linked suppliers,
                 unit prices, and custom reorder levels tailored to your store or
                 warehouse.
@@ -103,8 +103,8 @@ export function FeaturesBento() {
             </div>
 
             {/* Crisp Mini Catalog Table Preview */}
-            <div className="rounded-xl border border-[#E4E2DA] bg-white overflow-hidden">
-              <div className="grid grid-cols-12 gap-2 px-4 py-2.5 bg-[#F7F6F2] border-b border-[#E4E2DA] text-[11px] font-semibold uppercase tracking-wider text-[#6A7285]">
+            <div className="rounded-xl border border-[#EDE1E4] bg-white overflow-hidden">
+              <div className="grid grid-cols-12 gap-2 px-4 py-2.5 bg-[#FDF9FA] border-b border-[#EDE1E4] text-[11px] font-semibold uppercase tracking-wider text-[#686D7A]">
                 <span className="col-span-6 sm:col-span-5">Product</span>
                 <span className="hidden sm:block sm:col-span-3">Category</span>
                 <span className="col-span-3 sm:col-span-2 text-right">
@@ -114,24 +114,24 @@ export function FeaturesBento() {
                   Status
                 </span>
               </div>
-              <div className="divide-y divide-[#ECEAE2] text-xs">
+              <div className="divide-y divide-[#F2E7EA] text-xs">
                 {SAMPLE_SKUS.map((item) => (
                   <div
                     key={item.sku}
                     className="grid grid-cols-12 gap-2 items-center px-4 py-3"
                   >
                     <div className="col-span-6 sm:col-span-5 min-w-0">
-                      <div className="font-medium text-[#0E1320] truncate">
+                      <div className="font-medium text-[#1B2021] truncate">
                         {item.name}
                       </div>
-                      <div className="font-mono text-[11px] text-[#6A7285]">
+                      <div className="font-mono text-[11px] text-[#686D7A]">
                         {item.sku}
                       </div>
                     </div>
-                    <span className="hidden sm:block sm:col-span-3 text-[#525A6C]">
+                    <span className="hidden sm:block sm:col-span-3 text-[#4B505E]">
                       {item.category}
                     </span>
-                    <span className="col-span-3 sm:col-span-2 text-right font-mono font-semibold tabular-nums text-[#0E1320]">
+                    <span className="col-span-3 sm:col-span-2 text-right font-mono font-semibold tabular-nums text-[#1B2021]">
                       {item.stock}
                     </span>
                     <div className="col-span-3 sm:col-span-2 flex justify-end">
@@ -152,9 +152,9 @@ export function FeaturesBento() {
           </div>
 
           {/* Secondary Featured Panel: Stock Movements */}
-          <div className="lg:col-span-5 rounded-2xl sm:rounded-3xl border border-[#0E1320] bg-[#0B101D] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-5 rounded-2xl sm:rounded-3xl border border-[#1B2021] bg-[#1B2021] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
-              <div className="size-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#8FB0FF]">
+              <div className="size-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#EA638C]">
                 <RefreshCwIcon className="size-5" />
               </div>
               <h3 className="mt-4 font-heading text-xl sm:text-2xl font-bold text-white">
@@ -187,7 +187,7 @@ export function FeaturesBento() {
 
               <div className="flex items-center justify-between rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3">
                 <div className="flex items-center gap-2.5">
-                  <ArrowUpRightIcon className="size-4 text-[#8FB0FF]" />
+                  <ArrowUpRightIcon className="size-4 text-[#EA638C]" />
                   <div>
                     <div className="font-semibold text-white">
                       Stock Out (Dispatch)
@@ -197,7 +197,7 @@ export function FeaturesBento() {
                     </div>
                   </div>
                 </div>
-                <span className="font-mono font-semibold text-[#8FB0FF] tabular-nums">
+                <span className="font-mono font-semibold text-[#EA638C] tabular-nums">
                   -24
                 </span>
               </div>
@@ -206,7 +206,7 @@ export function FeaturesBento() {
         </div>
 
         {/* Bottom Architectural Hairline Strip (4 Capabilities) */}
-        <div className="rounded-2xl sm:rounded-3xl border border-[#E4E2DA] bg-[#FBFAF7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-[#E4E2DA] overflow-hidden">
+        <div className="rounded-2xl sm:rounded-3xl border border-[#EDE1E4] bg-[#FAF3F5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-[#EDE1E4] overflow-hidden">
           {SECONDARY_CAPABILITIES.map((feat, idx) => (
             <div
               key={feat.id}
@@ -214,15 +214,15 @@ export function FeaturesBento() {
                 idx % 2 === 0 ? "sm:border-r lg:border-r" : "lg:border-r"
               } ${idx < 2 ? "sm:border-b lg:border-b-0" : ""} ${
                 idx === 3 ? "lg:border-r-0" : ""
-              } border-[#E4E2DA]`}
+              } border-[#EDE1E4]`}
             >
-              <div className="size-10 rounded-xl bg-white border border-[#E4E2DA] flex items-center justify-center text-[#0E1320]">
+              <div className="size-10 rounded-xl bg-white border border-[#EDE1E4] flex items-center justify-center text-[#1B2021]">
                 <feat.icon className="size-4.5" />
               </div>
-              <h3 className="font-heading text-base font-bold text-[#0E1320]">
+              <h3 className="font-heading text-base font-bold text-[#1B2021]">
                 {feat.title}
               </h3>
-              <p className="text-xs sm:text-sm text-[#525A6C] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#4B505E] leading-relaxed">
                 {feat.description}
               </p>
             </div>

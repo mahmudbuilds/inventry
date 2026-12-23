@@ -143,16 +143,16 @@ const PILLARS_DATA: PillarItem[] = [
 
 function ThresholdAlertVisual() {
   return (
-    <div className="mt-6 rounded-2xl border border-[#E4E2DA] bg-[#FBFAF7] overflow-hidden">
-      <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#E4E2DA] bg-white text-xs">
-        <span className="font-semibold text-[#0E1320]">
+    <div className="mt-6 rounded-2xl border border-[#EDE1E4] bg-[#FAF3F5] overflow-hidden">
+      <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#EDE1E4] bg-white text-xs">
+        <span className="font-semibold text-[#1B2021]">
           Reorder Threshold Monitor
         </span>
         <span className="font-medium text-amber-700">
           2 items need attention
         </span>
       </div>
-      <div className="divide-y divide-[#ECEAE2]">
+      <div className="divide-y divide-[#F2E7EA]">
         {THRESHOLD_PREVIEW_ITEMS.map((item) => {
           const ratio = Math.min(
             100,
@@ -166,17 +166,17 @@ function ThresholdAlertVisual() {
               className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <div className="text-sm font-medium text-[#0E1320] truncate">
+                <div className="text-sm font-medium text-[#1B2021] truncate">
                   {item.name}
                 </div>
-                <div className="mt-0.5 flex items-center gap-2 text-xs text-[#6A7285] font-mono">
+                <div className="mt-0.5 flex items-center gap-2 text-xs text-[#686D7A] font-mono">
                   <span>{item.sku}</span>
                   <span>&middot;</span>
                   <span>Reorder at {item.reorder}</span>
                 </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <div className="w-24 h-2 rounded-full bg-[#E9E6DC] overflow-hidden">
+                <div className="w-24 h-2 rounded-full bg-[#EFE3E6] overflow-hidden">
                   <div
                     style={{ width: `${Math.max(ratio, isOut ? 4 : 12)}%` }}
                     className={`h-full rounded-full ${
@@ -188,7 +188,7 @@ function ThresholdAlertVisual() {
                     }`}
                   />
                 </div>
-                <span className="font-mono text-xs font-semibold tabular-nums text-[#0E1320] min-w-16 whitespace-nowrap text-right">
+                <span className="font-mono text-xs font-semibold tabular-nums text-[#1B2021] min-w-16 whitespace-nowrap text-right">
                   {item.qty} left
                 </span>
                 <span
@@ -242,23 +242,23 @@ function PillarCard({
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className={`scroll-mt-28 lg:scroll-mt-32 rounded-2xl sm:rounded-3xl border bg-white p-6 sm:p-8 lg:p-10 transition-all duration-300 ${
         isActive
-          ? "border-[#2544E8]/35 shadow-[0_20px_50px_-24px_rgba(9,13,22,0.14)]"
-          : "border-[#E4E2DA] shadow-2xs"
+          ? "border-[#89023E]/35 shadow-[0_20px_50px_-24px_rgba(27,32,33,0.14)]"
+          : "border-[#EDE1E4] shadow-2xs"
       }`}
     >
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#ECEAE2]">
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#F2E7EA]">
         <div className="flex items-start gap-3.5 max-w-xl">
           <div
             className={`size-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
               isActive
-                ? "bg-[#2544E8] text-white"
-                : "bg-[#F7F6F2] text-[#0E1320] border border-[#E4E2DA]"
+                ? "bg-[#89023E] text-white"
+                : "bg-[#FDF9FA] text-[#1B2021] border border-[#EDE1E4]"
             }`}
           >
             <pillar.icon className="size-5" />
           </div>
-          <h3 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#0E1320] leading-snug">
+          <h3 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#1B2021] leading-snug">
             {pillar.title}
           </h3>
         </div>
@@ -268,13 +268,13 @@ function PillarCard({
       </div>
 
       {/* Summary */}
-      <p className="mt-5 text-sm sm:text-base text-[#525A6C] leading-relaxed">
+      <p className="mt-5 text-sm sm:text-base text-[#4B505E] leading-relaxed">
         {pillar.summary}
       </p>
 
       {/* Media or Live UI Visual */}
       {pillar.image ? (
-        <div className="mt-6 rounded-2xl overflow-hidden border border-[#E4E2DA] relative bg-[#0B101D]">
+        <div className="mt-6 rounded-2xl overflow-hidden border border-[#EDE1E4] relative bg-[#1B2021]">
           <div className="relative w-full aspect-[16/9]">
             <Image
               src={pillar.image}
@@ -285,7 +285,7 @@ function PillarCard({
             />
           </div>
           {pillar.imageCaption && (
-            <div className="px-4 py-2.5 bg-[#0D1322] text-xs font-medium text-slate-200 border-t border-white/10">
+            <div className="px-4 py-2.5 bg-[#22262E] text-xs font-medium text-slate-200 border-t border-white/10">
               {pillar.imageCaption}
             </div>
           )}
@@ -295,13 +295,13 @@ function PillarCard({
       )}
 
       {/* Metrics Strip */}
-      <div className="mt-6 grid grid-cols-3 divide-x divide-[#E4E2DA] rounded-xl bg-[#FBFAF7] border border-[#E4E2DA]">
+      <div className="mt-6 grid grid-cols-3 divide-x divide-[#EDE1E4] rounded-xl bg-[#FAF3F5] border border-[#EDE1E4]">
         {pillar.metrics.map((m) => (
           <div key={m.label} className="p-3.5 sm:p-4 text-center sm:text-left">
-            <div className="font-heading text-lg sm:text-xl font-bold text-[#0E1320] tabular-nums">
+            <div className="font-heading text-lg sm:text-xl font-bold text-[#1B2021] tabular-nums">
               {m.value}
             </div>
-            <div className="text-[11px] sm:text-xs text-[#6A7285] mt-0.5">
+            <div className="text-[11px] sm:text-xs text-[#686D7A] mt-0.5">
               {m.label}
             </div>
           </div>
@@ -309,11 +309,11 @@ function PillarCard({
       </div>
 
       {/* Key Details */}
-      <ul className="mt-6 pt-5 border-t border-[#ECEAE2] space-y-2.5">
+      <ul className="mt-6 pt-5 border-t border-[#F2E7EA] space-y-2.5">
         {pillar.details.map((detail) => (
           <li
             key={detail}
-            className="flex items-start gap-2.5 text-sm text-[#374054]"
+            className="flex items-start gap-2.5 text-sm text-[#30343F]"
           >
             <span className="size-5 rounded-full bg-emerald-50 text-[#0D9468] flex items-center justify-center shrink-0 mt-0.5">
               <CheckIcon className="size-3" />
@@ -360,15 +360,15 @@ export function StickyPillars() {
   return (
     <section
       id="pillars"
-      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#F7F6F2] border-b border-[#E4E2DA]"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#FDF9FA] border-b border-[#EDE1E4]"
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Heading */}
         <div className="max-w-2xl mb-10 sm:mb-14">
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#1B2021] leading-[1.08]">
             Built for daily reliability on the warehouse floor
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#525A6C] leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-[#4B505E] leading-relaxed">
             Keep every product count accounted for, catch low-stock shelves
             early, and give your whole team clear role-based access.
           </p>
@@ -385,8 +385,8 @@ export function StickyPillars() {
                 onClick={() => scrollToPillar(pillar.id)}
                 className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer ${
                   isActive
-                    ? "bg-[#0E1320] text-white"
-                    : "bg-white border border-[#E4E2DA] text-[#525A6C]"
+                    ? "bg-[#1B2021] text-white"
+                    : "bg-white border border-[#EDE1E4] text-[#4B505E]"
                 }`}
               >
                 {pillar.shortLabel}
@@ -401,13 +401,13 @@ export function StickyPillars() {
         >
           {/* Desktop Sticky Rail */}
           <aside className="hidden lg:block lg:col-span-4 relative">
-            <div className="sticky top-28 rounded-3xl border border-[#E4E2DA] bg-white p-6 relative overflow-hidden">
-              <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#ECEAE2]">
+            <div className="sticky top-28 rounded-3xl border border-[#EDE1E4] bg-white p-6 relative overflow-hidden">
+              <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#F2E7EA]">
                 <motion.div
                   style={
                     shouldReduceMotion ? undefined : { height: progressHeight }
                   }
-                  className="w-full bg-[#2544E8] origin-top"
+                  className="w-full bg-[#89023E] origin-top"
                 />
               </div>
 
@@ -421,8 +421,8 @@ export function StickyPillars() {
                       onClick={() => scrollToPillar(pillar.id)}
                       className={`w-full text-left p-3.5 rounded-xl transition-colors cursor-pointer ${
                         isActive
-                          ? "bg-[#EDF1FE] text-[#0E1320]"
-                          : "text-[#525A6C] hover:bg-[#F7F6F2] hover:text-[#0E1320]"
+                          ? "bg-[#FFF0F2] text-[#1B2021]"
+                          : "text-[#4B505E] hover:bg-[#FDF9FA] hover:text-[#1B2021]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -430,10 +430,10 @@ export function StickyPillars() {
                           {pillar.shortLabel}
                         </span>
                         {isActive && (
-                          <span className="size-2 rounded-full bg-[#2544E8]" />
+                          <span className="size-2 rounded-full bg-[#89023E]" />
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-[#6A7285] line-clamp-1">
+                      <p className="mt-1 text-xs text-[#686D7A] line-clamp-1">
                         {pillar.badge}
                       </p>
                     </button>
@@ -441,8 +441,8 @@ export function StickyPillars() {
                 })}
               </div>
 
-              <div className="mt-6 pt-5 border-t border-[#ECEAE2] pl-2">
-                <div className="text-xs font-semibold text-[#6A7285] mb-3">
+              <div className="mt-6 pt-5 border-t border-[#F2E7EA] pl-2">
+                <div className="text-xs font-semibold text-[#686D7A] mb-3">
                   Active Safeguards
                 </div>
                 <AnimatePresence mode="wait">
@@ -457,12 +457,12 @@ export function StickyPillars() {
                     {activePillar.guarantees.map((item) => (
                       <div
                         key={item.label}
-                        className="flex justify-between items-center py-1.5 px-2.5 rounded-lg bg-[#FBFAF7]"
+                        className="flex justify-between items-center py-1.5 px-2.5 rounded-lg bg-[#FAF3F5]"
                       >
-                        <span className="text-[#525A6C]">{item.label}</span>
+                        <span className="text-[#4B505E]">{item.label}</span>
                         <span
                           className={`font-semibold ${
-                            item.highlight ? "text-[#0D9468]" : "text-[#0E1320]"
+                            item.highlight ? "text-[#0D9468]" : "text-[#1B2021]"
                           }`}
                         >
                           {item.value}

@@ -30,11 +30,11 @@ export function LandingPage({ user }: LandingPageProps) {
   });
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#0E1320] font-sans selection:bg-[#2544E8] selection:text-white antialiased overflow-x-clip relative">
+    <div className="min-h-screen bg-[#FDF9FA] text-[#1B2021] font-sans selection:bg-[#89023E] selection:text-white antialiased overflow-x-clip relative">
       {/* Top Scroll Progress Indicator */}
       <motion.div
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-[2.5px] bg-[#2544E8] origin-left z-60"
+        className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#89023E] to-[#EA638C] origin-left z-60"
       />
 
       <MinimalNavbar user={user} />

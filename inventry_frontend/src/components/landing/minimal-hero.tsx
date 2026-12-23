@@ -27,7 +27,7 @@ const HERO_PROOFS = [
 
 const HERO_METRICS = [
   { value: "99.9%", label: "Stock Accuracy", tone: "text-white" },
-  { value: "Instant", label: "Real-Time Sync", tone: "text-[#8FB0FF]" },
+  { value: "Instant", label: "Real-Time Sync", tone: "text-[#EA638C]" },
   { value: "Zero", label: "Oversold Orders", tone: "text-emerald-400" },
   { value: "24/7", label: "Reorder Monitoring", tone: "text-white" },
 ];
@@ -48,7 +48,7 @@ export function MinimalHero() {
     <section
       id="hero-section"
       ref={containerRef}
-      className="relative overflow-hidden bg-[#07090F] text-white pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-44 lg:pb-28"
+      className="relative overflow-hidden bg-[#161A1B] text-white pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-44 lg:pb-28"
     >
       {/* Animated Bayer-dithered / halftone wave background */}
       <DitherHalftoneBg variant="hero" />
@@ -63,7 +63,7 @@ export function MinimalHero() {
             className="font-heading text-4xl sm:text-6xl lg:text-[4.75rem] font-semibold tracking-[-0.035em] leading-[1.03] text-white"
           >
             Never run out of stock.
-            <span className="block text-[#9EB9FF] mt-1 sm:mt-2">
+            <span className="block text-[#FFD9DA] mt-1 sm:mt-2">
               Never oversell.
             </span>
           </motion.h1>
@@ -96,14 +96,14 @@ export function MinimalHero() {
           >
             <Link
               href="/signup"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#090D16] shadow-[0_12px_32px_-8px_rgba(37,68,232,0.55)] transition hover:bg-slate-100 active:scale-[0.98]"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_12px_32px_-8px_rgba(137,2,62,0.45)] transition hover:bg-[#FFD9DA] active:scale-[0.98]"
             >
               <span>Create Free Account</span>
               <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <a
               href="#engine"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#0B1120]/65 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/65 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
             >
               <span>Try Live Stock Simulator</span>
             </a>
@@ -139,7 +139,7 @@ export function MinimalHero() {
           }
           className="mt-12 sm:mt-16 max-w-5xl mx-auto"
         >
-          <div className="rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-[#0E1526]/90 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+          <div className="rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-[#23272F]/90 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.75)] backdrop-blur-xl">
             {/* Frame Top Bar */}
             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/10 bg-white/[0.03] text-xs">
               <div className="flex items-center gap-2 min-w-0">
@@ -159,7 +159,7 @@ export function MinimalHero() {
             </div>
 
             {/* Fulfillment Photography & Live Overlay Pills */}
-            <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[#0B101D]">
+            <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[#1B2021]">
               <Image
                 src={warehouseRobotics}
                 alt="Automated fulfillment center with organized shelving and inventory movement tracks"
@@ -168,10 +168,10 @@ export function MinimalHero() {
                 className="object-cover object-center"
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#080C16]/75 via-[#080C16]/10 to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1B2021]/75 via-[#1B2021]/10 to-transparent pointer-events-none" />
 
               {/* Desktop Floating Operational Callouts */}
-              <div className="hidden sm:flex absolute top-5 left-5 items-center gap-3 rounded-2xl bg-[#0B101E]/88 border border-white/15 px-4 py-3 shadow-xl backdrop-blur-md">
+              <div className="hidden sm:flex absolute top-5 left-5 items-center gap-3 rounded-2xl bg-[#1B2021]/88 border border-white/15 px-4 py-3 shadow-xl backdrop-blur-md">
                 <div className="size-9 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-400">
                   <PackageCheckIcon className="size-4" />
                 </div>
@@ -185,8 +185,8 @@ export function MinimalHero() {
                 </div>
               </div>
 
-              <div className="hidden sm:flex absolute bottom-5 right-5 items-center gap-3 rounded-2xl bg-[#0B101E]/88 border border-white/15 px-4 py-3 shadow-xl backdrop-blur-md">
-                <div className="size-9 rounded-xl bg-[#2544E8]/25 border border-[#6F9BFF]/30 flex items-center justify-center text-[#8FB0FF]">
+              <div className="hidden sm:flex absolute bottom-5 right-5 items-center gap-3 rounded-2xl bg-[#1B2021]/88 border border-white/15 px-4 py-3 shadow-xl backdrop-blur-md">
+                <div className="size-9 rounded-xl bg-[#89023E]/25 border border-[#EA638C]/30 flex items-center justify-center text-[#EA638C]">
                   <TruckIcon className="size-4" />
                 </div>
                 <div>
@@ -201,7 +201,7 @@ export function MinimalHero() {
             </div>
 
             {/* Mobile Operational Activity Row (visible on < sm so mobile never loses the context) */}
-            <div className="grid grid-cols-2 divide-x divide-white/10 border-t border-white/10 bg-[#0D1424] sm:hidden">
+            <div className="grid grid-cols-2 divide-x divide-white/10 border-t border-white/10 bg-[#242830] sm:hidden">
               <div className="p-3.5 flex items-center gap-2.5">
                 <PackageCheckIcon className="size-4 text-emerald-400 shrink-0" />
                 <div className="min-w-0">
@@ -214,7 +214,7 @@ export function MinimalHero() {
                 </div>
               </div>
               <div className="p-3.5 flex items-center gap-2.5">
-                <TruckIcon className="size-4 text-[#8FB0FF] shrink-0" />
+                <TruckIcon className="size-4 text-[#EA638C] shrink-0" />
                 <div className="min-w-0">
                   <div className="text-[10px] text-slate-400 truncate">
                     Inbound Restocks
@@ -227,7 +227,7 @@ export function MinimalHero() {
             </div>
 
             {/* Responsive 4-Column Operational Metrics Ribbon */}
-            <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/10 border-t border-white/10 bg-[#0A101E]">
+            <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/10 border-t border-white/10 bg-[#1F232A]">
               {HERO_METRICS.map((metric) => (
                 <div
                   key={metric.label}

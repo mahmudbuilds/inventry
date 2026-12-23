@@ -43,22 +43,22 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#F7F6F2]"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#FDF9FA]"
     >
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
         {/* Sticky Left Column */}
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#1B2021] leading-[1.08]">
               Questions teams ask before getting started
             </h2>
-            <p className="mt-4 text-base text-[#525A6C] leading-relaxed">
+            <p className="mt-4 text-base text-[#4B505E] leading-relaxed">
               Straightforward answers about how Inventry protects stock counts,
               tracks reorders, and organizes team permissions.
             </p>
             <Link
               href="/signup"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#2544E8] hover:text-[#1D36C4] transition-colors group"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#89023E] hover:text-[#6E0232] transition-colors group"
             >
               <span>Create your free workspace</span>
               <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
@@ -67,7 +67,7 @@ export function FaqSection() {
         </div>
 
         {/* Hairline Accordion List */}
-        <div className="lg:col-span-7 border-t border-[#D8D5CB] divide-y divide-[#D8D5CB]">
+        <div className="lg:col-span-7 border-t border-[#DFCFD4] divide-y divide-[#DFCFD4]">
           {FAQS.map((faq, idx) => {
             const isOpen = openIndex === idx;
             const panelId = `faq-panel-${idx}`;
@@ -80,14 +80,14 @@ export function FaqSection() {
                   aria-controls={panelId}
                   className="w-full text-left py-5 sm:py-6 flex items-center justify-between gap-4 group cursor-pointer"
                 >
-                  <span className="font-heading text-base sm:text-lg font-semibold text-[#0E1320] group-hover:text-[#2544E8] transition-colors">
+                  <span className="font-heading text-base sm:text-lg font-semibold text-[#1B2021] group-hover:text-[#89023E] transition-colors">
                     {faq.q}
                   </span>
                   <span
-                    className={`size-8 rounded-full border border-[#D8D5CB] bg-white flex items-center justify-center text-[#0E1320] shrink-0 transition-transform duration-200 ${
+                    className={`size-8 rounded-full border border-[#DFCFD4] bg-white flex items-center justify-center text-[#1B2021] shrink-0 transition-transform duration-200 ${
                       isOpen
-                        ? "rotate-45 border-[#2544E8] bg-[#2544E8] text-white"
-                        : "group-hover:border-[#0E1320]"
+                        ? "rotate-45 border-[#89023E] bg-[#89023E] text-white"
+                        : "group-hover:border-[#1B2021]"
                     }`}
                   >
                     <PlusIcon className="size-4" />
@@ -106,7 +106,7 @@ export function FaqSection() {
                       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="pb-6 pr-8 text-sm sm:text-base text-[#525A6C] leading-relaxed">
+                      <p className="pb-6 pr-8 text-sm sm:text-base text-[#4B505E] leading-relaxed">
                         {faq.a}
                       </p>
                     </motion.div>

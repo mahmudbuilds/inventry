@@ -50,14 +50,14 @@ export function WorkflowSteps() {
   return (
     <section
       id="workflow"
-      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#F7F6F2] border-b border-[#E4E2DA]"
+      className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#FDF9FA] border-b border-[#EDE1E4]"
     >
       <div className="max-w-6xl mx-auto">
         <div className="max-w-2xl mb-12 sm:mb-16">
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#0E1320] leading-[1.08]">
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-[#1B2021] leading-[1.08]">
             Up and running in three clear steps
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#525A6C] leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-[#4B505E] leading-relaxed">
             Go from setting up your catalog to logging daily stock movements and
             reviewing live analytics in minutes.
           </p>
@@ -67,31 +67,31 @@ export function WorkflowSteps() {
           {STEPS.map((step) => (
             <div
               key={step.step}
-              className="rounded-2xl sm:rounded-3xl border border-[#E4E2DA] bg-white p-6 sm:p-8 flex flex-col justify-between"
+              className="rounded-2xl sm:rounded-3xl border border-[#EDE1E4] bg-white p-6 sm:p-8 flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#ECEAE2]">
-                  <span className="inline-flex size-9 items-center justify-center rounded-full bg-[#0E1320] font-heading text-sm font-bold text-white">
+                <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#F2E7EA]">
+                  <span className="inline-flex size-9 items-center justify-center rounded-full bg-[#1B2021] font-heading text-sm font-bold text-white">
                     {step.step}
                   </span>
-                  <div className="size-10 rounded-xl bg-[#F7F6F2] border border-[#E4E2DA] flex items-center justify-center text-[#2544E8]">
+                  <div className="size-10 rounded-xl bg-[#FDF9FA] border border-[#EDE1E4] flex items-center justify-center text-[#89023E]">
                     <step.icon className="size-4.5" />
                   </div>
                 </div>
 
-                <h3 className="mt-5 font-heading text-xl font-bold text-[#0E1320] leading-snug">
+                <h3 className="mt-5 font-heading text-xl font-bold text-[#1B2021] leading-snug">
                   {step.title}
                 </h3>
-                <p className="mt-2.5 text-sm text-[#525A6C] leading-relaxed">
+                <p className="mt-2.5 text-sm text-[#4B505E] leading-relaxed">
                   {step.description}
                 </p>
               </div>
 
-              <ul className="mt-6 pt-5 border-t border-[#ECEAE2] space-y-2.5">
+              <ul className="mt-6 pt-5 border-t border-[#F2E7EA] space-y-2.5">
                 {step.features.map((feat) => (
                   <li
                     key={feat}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#374054]"
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#30343F]"
                   >
                     <CheckIcon className="size-4 text-[#0D9468] shrink-0 mt-0.5" />
                     <span className="leading-snug">{feat}</span>
