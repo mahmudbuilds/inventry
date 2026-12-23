@@ -38,11 +38,11 @@ interface StockFlowPoint {
 const chartConfig = {
   stock_in: {
     label: "Stock In (Restock)",
-    color: "hsl(142.1, 70.6%, 45.3%)",
+    color: "#0D9468",
   },
   stock_out: {
     label: "Stock Out (Dispatched)",
-    color: "hsl(346.8, 77.2%, 49.8%)",
+    color: "#2544E8",
   },
 } satisfies ChartConfig;
 
@@ -103,43 +103,52 @@ export function ChartAreaInteractive({
     () => data.reduce((acc, curr) => acc + (curr.stock_out || 0), 0),
     [data],
   );
+  const netFlow = totalIn - totalOut;
 
   return (
-    <Card className="@container/card border-border/80 shadow-xs">
-      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <CardTitle className="text-lg font-semibold tracking-tight">
+    <Card className="@container/card rounded-2xl border border-border/90 bg-card shadow-[0_1px_2px_rgba(9,13,22,0.04)] ring-0">
+      <CardHeader className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <div>
+            <CardTitle className="font-heading text-lg font-bold tracking-tight text-foreground">
               Stock Flow Activity
             </CardTitle>
-            <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground ml-2">
-              <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                <ArrowDownLeftIcon className="size-3.5" /> +
-                {totalIn.toLocaleString()} In
-              </span>
-              <span className="flex items-center gap-1 font-medium text-rose-600 dark:text-rose-400">
-                <ArrowUpRightIcon className="size-3.5" /> -
-                {totalOut.toLocaleString()} Out
-              </span>
-            </div>
+            <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+              Daily incoming restocks compared against outgoing dispatches
+            </CardDescription>
           </div>
-          <CardDescription className="text-xs text-muted-foreground">
-            Inbound vs Outbound inventory volume across active transactions
-          </CardDescription>
+
+          {/* Summary Pills — Visible cleanly across mobile & desktop */}
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-semibold tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[#0D9468] dark:bg-emerald-950/50 dark:text-emerald-300">
+              <ArrowDownLeftIcon className="size-3.5" />+
+              {totalIn.toLocaleString()} In
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#EDF1FE] px-2.5 py-1 text-[#2544E8] dark:bg-primary/15 dark:text-primary">
+              <ArrowUpRightIcon className="size-3.5" />-
+              {totalOut.toLocaleString()} Out
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
+              Net{" "}
+              {netFlow >= 0
+                ? `+${netFlow.toLocaleString()}`
+                : netFlow.toLocaleString()}
+            </span>
+          </div>
         </div>
 
-        <CardAction>
+        <CardAction className="self-start">
           <ToggleGroup
             value={[timeRange]}
             onValueChange={(value) => {
               if (value[0]) setTimeRange(value[0]);
             }}
             variant="outline"
-            className="hidden *:data-[slot=toggle-group-item]:px-3! text-xs @[767px]/card:flex"
+            className="hidden *:data-[slot=toggle-group-item]:px-3! text-xs @[720px]/card:flex"
           >
-            <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
-            <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
-            <ToggleGroupItem value="90d">Last 90 days</ToggleGroupItem>
+            <ToggleGroupItem value="7d">7 Days</ToggleGroupItem>
+            <ToggleGroupItem value="30d">30 Days</ToggleGroupItem>
+            <ToggleGroupItem value="90d">90 Days</ToggleGroupItem>
           </ToggleGroup>
           <Select
             value={timeRange}
@@ -148,13 +157,13 @@ export function ChartAreaInteractive({
             }}
           >
             <SelectTrigger
-              className="flex w-36 text-xs @[767px]/card:hidden"
+              className="flex w-36 rounded-lg text-xs @[720px]/card:hidden"
               size="sm"
               aria-label="Select date range"
             >
               <SelectValue placeholder="Last 30 days" />
             </SelectTrigger>
-            <SelectContent className="rounded-lg">
+            <SelectContent className="rounded-xl">
               <SelectItem value="7d">Last 7 days</SelectItem>
               <SelectItem value="30d">Last 30 days</SelectItem>
               <SelectItem value="90d">Last 90 days</SelectItem>
@@ -163,71 +172,72 @@ export function ChartAreaInteractive({
         </CardAction>
       </CardHeader>
 
-      <CardContent className="px-2 pt-2 sm:px-6 sm:pt-4">
+      <CardContent className="px-2 pt-5 sm:px-6">
         {loading ? (
-          <div className="h-[260px] w-full flex flex-col justify-end gap-2 p-4">
-            <Skeleton className="h-full w-full rounded-md" />
+          <div className="h-[260px] sm:h-[290px] w-full flex flex-col justify-end gap-2 p-4">
+            <Skeleton className="h-full w-full rounded-xl" />
           </div>
         ) : data.length === 0 ? (
-          <div className="h-[260px] w-full flex flex-col items-center justify-center text-center p-6 border border-dashed rounded-lg border-muted">
-            <p className="text-sm font-medium text-muted-foreground">
-              No stock movements logged during this period.
+          <div className="h-[240px] sm:h-[270px] w-full flex flex-col items-center justify-center text-center p-6 border border-dashed rounded-xl border-border bg-muted/25">
+            <p className="text-sm font-semibold text-foreground">
+              No stock movements logged during this period
             </p>
-            <p className="text-xs text-muted-foreground/80 mt-1">
-              Add restock or dispatch movements to visualize flow trends.
+            <p className="text-xs text-muted-foreground mt-1 max-w-sm">
+              Record incoming restocks or outgoing dispatches to see your daily
+              flow chart update here.
             </p>
           </div>
         ) : (
           <ChartContainer
             config={chartConfig}
-            className="aspect-auto h-[260px] w-full"
+            className="aspect-auto h-[250px] sm:h-[290px] w-full"
           >
             <AreaChart
               data={data}
-              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+              margin={{ top: 12, right: 12, left: -16, bottom: 0 }}
             >
               <defs>
                 <linearGradient id="fillStockIn" x1="0" y1="0" x2="0" y2="1">
                   <stop
                     offset="5%"
                     stopColor="var(--color-stock_in)"
-                    stopOpacity={0.8}
+                    stopOpacity={0.35}
                   />
                   <stop
                     offset="95%"
                     stopColor="var(--color-stock_in)"
-                    stopOpacity={0.05}
+                    stopOpacity={0.02}
                   />
                 </linearGradient>
                 <linearGradient id="fillStockOut" x1="0" y1="0" x2="0" y2="1">
                   <stop
                     offset="5%"
                     stopColor="var(--color-stock_out)"
-                    stopOpacity={0.8}
+                    stopOpacity={0.3}
                   />
                   <stop
                     offset="95%"
                     stopColor="var(--color-stock_out)"
-                    stopOpacity={0.05}
+                    stopOpacity={0.02}
                   />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 vertical={false}
                 strokeDasharray="3 3"
-                opacity={0.3}
+                opacity={0.35}
               />
               <XAxis
                 dataKey="date"
                 tickLine={false}
                 axisLine={false}
-                tickMargin={8}
-                minTickGap={24}
+                tickMargin={10}
+                minTickGap={26}
                 tickFormatter={(value) => {
                   if (!value) return "";
                   const parts = String(value).split("-").map(Number);
                   const date =
-                    parts.length === 3 && !isNaN(parts[0])
+                    parts.length === 3 && !Number.isNaN(parts[0])
                       ? new Date(parts[0], parts[1] - 1, parts[2])
                       : new Date(value);
                   return date.toLocaleDateString("en-US", {
@@ -243,14 +253,14 @@ export function ChartAreaInteractive({
                 allowDecimals={false}
               />
               <ChartTooltip
-                cursor={false}
+                cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
                 content={
                   <ChartTooltipContent
                     labelFormatter={(value) => {
                       if (!value) return "";
                       const parts = String(value).split("-").map(Number);
                       const date =
-                        parts.length === 3 && !isNaN(parts[0])
+                        parts.length === 3 && !Number.isNaN(parts[0])
                           ? new Date(parts[0], parts[1] - 1, parts[2])
                           : new Date(value);
                       return date.toLocaleDateString("en-US", {
@@ -269,7 +279,7 @@ export function ChartAreaInteractive({
                 type="monotone"
                 fill="url(#fillStockIn)"
                 stroke="var(--color-stock_in)"
-                strokeWidth={2}
+                strokeWidth={2.25}
                 name="Stock In"
               />
               <Area
@@ -277,7 +287,7 @@ export function ChartAreaInteractive({
                 type="monotone"
                 fill="url(#fillStockOut)"
                 stroke="var(--color-stock_out)"
-                strokeWidth={2}
+                strokeWidth={2.25}
                 name="Stock Out"
               />
             </AreaChart>

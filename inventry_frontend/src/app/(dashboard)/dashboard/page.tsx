@@ -1,3 +1,10 @@
+import {
+  AlertTriangleIcon,
+  ArrowLeftRightIcon,
+  BoxesIcon,
+  RefreshCwIcon,
+} from "lucide-react";
+import Link from "next/link";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
 import {
   DashboardRecentMovements,
@@ -65,17 +72,76 @@ export default async function DashboardPage() {
   }
 
   return (
-    <SidebarInset>
+    <SidebarInset className="bg-background">
       <SiteHeader title="Dashboard" />
-      <div className="flex flex-1 flex-col pb-10">
-        <div className="@container/main flex flex-1 flex-col gap-2">
-          <div className="flex flex-col gap-6 py-4 md:py-6">
-            <SectionCards {...stats} />
-            <div className="px-4 lg:px-6">
-              <ChartAreaInteractive initialData={stockFlow} />
+      <div className="flex flex-1 flex-col pb-12">
+        <div className="@container/main mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 px-4 py-5 sm:px-6 lg:py-7">
+          {/* Operational Overview Strip */}
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-foreground">
+                Inventory Overview
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Live stock health, movement flow, and recent warehouse activity.
+              </p>
             </div>
-            <DashboardRecentMovements initialMovements={recentMovements} />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+              >
+                <BoxesIcon className="size-3.5 text-[#2544E8]" />
+                <span>Catalog</span>
+              </Link>
+              <Link
+                href="/movements"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+              >
+                <ArrowLeftRightIcon className="size-3.5 text-[#0D9468]" />
+                <span>Movements</span>
+              </Link>
+              <Link
+                href="/analytics/low-stock"
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium shadow-2xs transition ${
+                  stats.low_stock_count > 0
+                    ? "border-amber-300 bg-amber-50/90 text-amber-900 hover:bg-amber-100/80 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+                    : "border-border bg-card text-foreground hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+                }`}
+              >
+                <AlertTriangleIcon
+                  className={`size-3.5 ${
+                    stats.low_stock_count > 0
+                      ? "text-amber-600"
+                      : "text-muted-foreground"
+                  }`}
+                />
+                <span>
+                  Low Stock
+                  {stats.low_stock_count > 0
+                    ? ` (${stats.low_stock_count})`
+                    : ""}
+                </span>
+              </Link>
+              <Link
+                href="/analytics/stock-turnover"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-2xs transition hover:border-[#2544E8]/40 hover:text-[#2544E8]"
+              >
+                <RefreshCwIcon className="size-3.5 text-[#2544E8]" />
+                <span>Turnover</span>
+              </Link>
+            </div>
           </div>
+
+          {/* KPI Metric Strip */}
+          <SectionCards {...stats} />
+
+          {/* Stock Flow Interactive Chart */}
+          <ChartAreaInteractive initialData={stockFlow} />
+
+          {/* Recent Stock Activity */}
+          <DashboardRecentMovements initialMovements={recentMovements} />
         </div>
       </div>
     </SidebarInset>

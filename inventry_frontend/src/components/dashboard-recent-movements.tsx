@@ -47,23 +47,25 @@ export function DashboardRecentMovements({
   initialMovements?: StockMovementItem[];
 }) {
   const { open } = useQuickCreate();
+  const visibleMovements = initialMovements.slice(0, 8);
 
   return (
-    <Card className="mx-4 lg:mx-6 border-border/80 shadow-xs">
-      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4">
+    <Card className="rounded-2xl border border-border/90 bg-card shadow-[0_1px_2px_rgba(9,13,22,0.04)] ring-0">
+      <CardHeader className="flex flex-col gap-3 border-b border-border/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle className="text-lg font-semibold tracking-tight">
+          <CardTitle className="font-heading text-lg font-bold tracking-tight text-foreground">
             Recent Stock Activity
           </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground">
-            Live audit log of recent inbound restocks and outbound dispatches
+          <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            Latest inbound restocks and outbound dispatches across your
+            workspace
           </CardDescription>
         </div>
-        <CardAction className="flex items-center gap-2">
+        <CardAction className="flex items-center gap-2 self-start sm:self-auto">
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-8"
+            className="h-8 rounded-lg text-xs font-medium"
             onClick={() => open("movement")}
           >
             Record Movement
@@ -71,7 +73,7 @@ export function DashboardRecentMovements({
           <Button
             variant="ghost"
             size="sm"
-            className="text-xs h-8 gap-1"
+            className="h-8 rounded-lg text-xs font-medium gap-1 text-[#2544E8] hover:text-[#1D36C4]"
             nativeButton={false}
             render={
               <Link href="/movements">
@@ -83,128 +85,209 @@ export function DashboardRecentMovements({
       </CardHeader>
 
       <CardContent className="px-0 pb-0">
-        {initialMovements.length === 0 ? (
+        {visibleMovements.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-center px-4">
-            <BoxesIcon className="size-10 text-muted-foreground/40 mb-3" />
-            <h3 className="text-sm font-medium text-foreground">
+            <div className="size-12 rounded-2xl bg-muted/60 flex items-center justify-center text-muted-foreground mb-3">
+              <BoxesIcon className="size-6" />
+            </div>
+            <h3 className="font-heading text-sm font-semibold text-foreground">
               No stock activity logged yet
             </h3>
             <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-              Use the Quick Create drawer or Record Movement button to log your
-              first stock transaction.
+              Use Quick Create or Record Movement to log your first incoming
+              delivery or outgoing dispatch.
             </p>
             <Button
               size="sm"
-              className="mt-4 text-xs"
+              className="mt-4 rounded-lg bg-[#0E1320] text-white hover:bg-[#2544E8] text-xs"
               onClick={() => open("movement")}
             >
               Record Movement
             </Button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[180px] pl-6 text-xs font-semibold">
-                    Type
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold">
-                    Product
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold text-right">
-                    Quantity
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold">User</TableHead>
-                  <TableHead className="text-xs font-semibold">
-                    Date & Time
-                  </TableHead>
-                  <TableHead className="text-xs font-semibold pr-6">
-                    Notes / Reference
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {initialMovements.slice(0, 8).map((m) => {
-                  const isIn = m.movement_type === "IN";
-                  const dateStr = new Date(m.timestamp).toLocaleString(
-                    "en-US",
-                    {
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    },
-                  );
+          <>
+            {/* Mobile Stacked Activity List (< md) — Zero horizontal table scroll */}
+            <div className="divide-y divide-border/70 md:hidden">
+              {visibleMovements.map((m) => {
+                const isIn = m.movement_type === "IN";
+                const dateStr = new Date(m.timestamp).toLocaleString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
 
-                  return (
-                    <TableRow
-                      key={m.id}
-                      className="hover:bg-muted/40 transition-colors"
-                    >
-                      <TableCell className="pl-6 font-medium">
-                        <Badge
-                          variant="outline"
-                          className={
+                return (
+                  <div key={m.id} className="p-4 space-y-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <span
+                          className={`mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${
                             isIn
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 gap-1 text-xs"
-                              : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800 gap-1 text-xs"
-                          }
+                              ? "bg-emerald-50 text-[#0D9468] dark:bg-emerald-950/50 dark:text-emerald-300"
+                              : "bg-[#EDF1FE] text-[#2544E8] dark:bg-primary/15 dark:text-primary"
+                          }`}
                         >
                           {isIn ? (
-                            <ArrowDownLeftIcon className="size-3 text-emerald-600" />
+                            <ArrowDownLeftIcon className="size-4" />
                           ) : (
-                            <ArrowUpRightIcon className="size-3 text-rose-600" />
+                            <ArrowUpRightIcon className="size-4" />
                           )}
-                          {isIn ? "Stock In" : "Stock Out"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-medium text-sm text-foreground">
-                            {m.product_name || `Product #${m.product}`}
-                          </span>
-                          {m.product_sku && (
-                            <span className="text-xs text-muted-foreground font-mono">
-                              {m.product_sku}
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right font-semibold text-sm tabular-nums">
-                        <span
-                          className={
-                            isIn
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-foreground"
-                          }
-                        >
-                          {isIn
-                            ? `+${m.quantity.toLocaleString()}`
-                            : `-${m.quantity.toLocaleString()}`}
                         </span>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <UserIcon className="size-3.5" />
-                          <span>{m.performed_by_username || "System"}</span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-foreground truncate">
+                            {m.product_name || `Product #${m.product}`}
+                          </div>
+                          {m.product_sku && (
+                            <div className="font-mono text-[11px] text-muted-foreground">
+                              {m.product_sku}
+                            </div>
+                          )}
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <ClockIcon className="size-3.5" />
-                          <span>{dateStr}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="pr-6 text-xs text-muted-foreground max-w-[200px] truncate">
-                        {m.notes || "—"}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+                      </div>
+
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                          isIn
+                            ? "bg-emerald-50 text-[#0D9468] dark:bg-emerald-950/50 dark:text-emerald-300"
+                            : "bg-[#EDF1FE] text-[#2544E8] dark:bg-primary/15 dark:text-primary"
+                        }`}
+                      >
+                        {isIn
+                          ? `+${m.quantity.toLocaleString()}`
+                          : `-${m.quantity.toLocaleString()}`}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-10 text-[11px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1">
+                        <UserIcon className="size-3" />
+                        {m.performed_by_username || "Team"}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <ClockIcon className="size-3" />
+                        {dateStr}
+                      </span>
+                    </div>
+
+                    {m.notes && (
+                      <p className="pl-10 text-xs text-muted-foreground line-clamp-1">
+                        {m.notes}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop & Tablet Crisp Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/35 hover:bg-muted/35">
+                    <TableHead className="w-[150px] pl-6 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Type
+                    </TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Product
+                    </TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground text-right">
+                      Quantity
+                    </TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Recorded By
+                    </TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Date &amp; Time
+                    </TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground pr-6">
+                      Notes
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {visibleMovements.map((m) => {
+                    const isIn = m.movement_type === "IN";
+                    const dateStr = new Date(m.timestamp).toLocaleString(
+                      "en-US",
+                      {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      },
+                    );
+
+                    return (
+                      <TableRow
+                        key={m.id}
+                        className="hover:bg-muted/30 transition-colors"
+                      >
+                        <TableCell className="pl-6 font-medium">
+                          <Badge
+                            variant="outline"
+                            className={
+                              isIn
+                                ? "bg-emerald-50 text-[#0D9468] border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 gap-1 text-xs"
+                                : "bg-[#EDF1FE] text-[#2544E8] border-[#C9D6FC] dark:bg-primary/15 dark:text-primary dark:border-primary/30 gap-1 text-xs"
+                            }
+                          >
+                            {isIn ? (
+                              <ArrowDownLeftIcon className="size-3" />
+                            ) : (
+                              <ArrowUpRightIcon className="size-3" />
+                            )}
+                            {isIn ? "Stock In" : "Stock Out"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-col">
+                            <span className="font-medium text-sm text-foreground">
+                              {m.product_name || `Product #${m.product}`}
+                            </span>
+                            {m.product_sku && (
+                              <span className="text-xs text-muted-foreground font-mono">
+                                {m.product_sku}
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right font-mono font-semibold text-sm tabular-nums">
+                          <span
+                            className={
+                              isIn
+                                ? "text-[#0D9468] dark:text-emerald-400"
+                                : "text-foreground"
+                            }
+                          >
+                            {isIn
+                              ? `+${m.quantity.toLocaleString()}`
+                              : `-${m.quantity.toLocaleString()}`}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <UserIcon className="size-3.5" />
+                            <span>{m.performed_by_username || "Team"}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                            <ClockIcon className="size-3.5" />
+                            <span>{dateStr}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="pr-6 text-xs text-muted-foreground max-w-[220px] truncate">
+                          {m.notes || "—"}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>
