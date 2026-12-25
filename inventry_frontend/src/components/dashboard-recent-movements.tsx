@@ -54,9 +54,9 @@ export function DashboardRecentMovements({
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: 0.2, ease: SMOOTH_EASE }}
+      transition={{ duration: 0.24, delay: 0.06, ease: SMOOTH_EASE }}
     >
       <Card className="rounded-2xl sm:rounded-3xl border border-border/90 bg-card shadow-[0_12px_36px_-24px_rgba(27,32,33,0.14)] ring-0 overflow-hidden">
         <CardHeader className="flex flex-col gap-3 border-b border-border/70 pb-4 sm:flex-row sm:items-center sm:justify-between">

@@ -5,7 +5,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import Image from "next/image";
@@ -41,15 +40,8 @@ export function MinimalClosing({ user }: MinimalClosingProps) {
     offset: ["start end", "center center"],
   });
 
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 95,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
-  const ctaY = useTransform(smoothScroll, [0, 1], [34, 0]);
-  const ctaScale = useTransform(smoothScroll, [0, 1], [0.95, 1]);
-  const ctaOpacity = useTransform(smoothScroll, [0, 0.7], [0.5, 1]);
+  const ctaY = useTransform(scrollYProgress, [0, 1], [20, 0]);
+  const ctaOpacity = useTransform(scrollYProgress, [0, 0.65], [0.75, 1]);
 
   const workspaceLinks = user
     ? [{ href: "/dashboard", label: "Open Dashboard" }]
@@ -67,14 +59,12 @@ export function MinimalClosing({ user }: MinimalClosingProps) {
       <DitherHalftoneBg variant="footer" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Closing CTA Band with scroll-driven settle */}
+        {/* Closing CTA Band with direct GPU-composited scroll settle */}
         <motion.div
           style={
-            shouldReduceMotion
-              ? undefined
-              : { y: ctaY, scale: ctaScale, opacity: ctaOpacity }
+            shouldReduceMotion ? undefined : { y: ctaY, opacity: ctaOpacity }
           }
-          className="max-w-3xl mx-auto text-center pb-12 sm:pb-20 will-change-transform"
+          className="max-w-3xl mx-auto text-center pb-12 sm:pb-20"
         >
           <h2 className="font-heading text-3xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.04em] leading-[1.04] text-white">
             Ready to trust your stock numbers?
@@ -88,15 +78,15 @@ export function MinimalClosing({ user }: MinimalClosingProps) {
           <div className="mt-7 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
             <Link
               href={user ? "/dashboard" : "/signup"}
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_14px_36px_-10px_rgba(234,99,140,0.45)] transition hover:bg-[#FFD9DA] active:scale-[0.98]"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_14px_36px_-10px_rgba(234,99,140,0.45)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#FFD9DA] active:scale-[0.98]"
             >
               <span>{user ? "Open Dashboard" : "Create Free Account"}</span>
-              <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
+              <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-1" />
             </Link>
             {!user && (
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/65 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/82 px-7 py-3.5 text-sm font-medium text-white transition-[transform,background-color,border-color] duration-150 hover:-translate-y-0.5 hover:bg-white/14 hover:border-white/40 active:scale-[0.98]"
               >
                 <span>Sign In</span>
               </Link>
@@ -112,17 +102,17 @@ export function MinimalClosing({ user }: MinimalClosingProps) {
 
         {/* Structured Footer — Compact Wrapped Rows on Mobile, 12-Col on Desktop */}
         <motion.footer
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, ease: SMOOTH_EASE }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.36, ease: SMOOTH_EASE }}
           className="pt-8 sm:pt-12 border-t border-white/15"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 pb-8 sm:pb-12">
             {/* Brand Summary */}
             <div className="lg:col-span-5 space-y-3">
               <Link href="/" className="inline-flex items-center gap-2.5 group">
-                <div className="flex size-9 items-center justify-center rounded-xl bg-white/10 border border-white/15 p-1.5 backdrop-blur-md transition-transform group-hover:scale-105">
+                <div className="flex size-9 items-center justify-center rounded-xl bg-white/12 border border-white/15 p-1.5 transition-transform duration-150 group-hover:scale-105">
                   <Image
                     src={logo}
                     alt="Inventry Logo"

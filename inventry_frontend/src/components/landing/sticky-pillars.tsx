@@ -16,13 +16,12 @@ import {
   useInView,
   useReducedMotion,
   useScroll,
-  useSpring,
-  useTransform,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import {
   ScrollReveal,
   SMOOTH_EASE,
+  SMOOTH_SPRING,
 } from "@/components/landing/motion-primitives";
 
 interface PillarItem {
@@ -292,10 +291,10 @@ function ThresholdAlertVisual() {
                   <motion.div
                     initial={shouldReduceMotion ? false : { scaleX: 0 }}
                     whileInView={{ scaleX: 1 }}
-                    viewport={{ once: true, amount: 0.4 }}
+                    viewport={{ once: true, amount: 0.3 }}
                     transition={{
-                      duration: 0.7,
-                      delay: 0.1 + idx * 0.1,
+                      duration: 0.42,
+                      delay: 0.04 + idx * 0.05,
                       ease: SMOOTH_EASE,
                     }}
                     style={{ width: `${Math.max(ratio, isOut ? 4 : 12)}%` }}
@@ -357,7 +356,7 @@ function WorkspaceRolesVisual() {
               key={role}
               type="button"
               onClick={() => setRoleFilter(role)}
-              className={`rounded-full px-2.5 py-0.5 transition cursor-pointer ${
+              className={`rounded-full px-2.5 py-0.5 transition-colors duration-150 cursor-pointer ${
                 roleFilter === role
                   ? "bg-[#1B2021] text-white"
                   : "text-[#4B505E] hover:text-[#1B2021]"
@@ -437,11 +436,11 @@ function PillarCard({
     <motion.article
       id={`pillar-${pillar.id}`}
       ref={cardRef}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.6, ease: SMOOTH_EASE }}
-      className={`scroll-mt-28 lg:scroll-mt-32 rounded-2xl sm:rounded-3xl border bg-white p-6 sm:p-8 lg:p-10 transition-all duration-300 ${
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.36, ease: SMOOTH_EASE }}
+      className={`scroll-mt-28 lg:scroll-mt-32 rounded-2xl sm:rounded-3xl border bg-white p-6 sm:p-8 lg:p-10 transition-[border-color,box-shadow] duration-200 ${
         isActive
           ? "border-[#89023E]/35 shadow-[0_20px_50px_-24px_rgba(27,32,33,0.14)]"
           : "border-[#EDE1E4] shadow-2xs"
@@ -451,7 +450,7 @@ function PillarCard({
       <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#F2E7EA]">
         <div className="flex items-start gap-3.5 max-w-xl">
           <div
-            className={`size-11 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-300 ${
+            className={`size-11 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-200 ${
               isActive
                 ? "bg-[#89023E] text-white"
                 : "bg-[#FDF9FA] text-[#1B2021] border border-[#EDE1E4]"
@@ -510,14 +509,6 @@ export function StickyPillars() {
     offset: ["start 30%", "end 85%"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
-  const progressHeight = useTransform(smoothProgress, [0, 1], ["0%", "100%"]);
-
   const activePillar =
     PILLARS_DATA.find((p) => p.id === activePillarId) || PILLARS_DATA[0];
 
@@ -566,7 +557,7 @@ export function StickyPillars() {
                 {isActive && (
                   <motion.span
                     layoutId="activePillarMobile"
-                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    transition={{ type: "spring", ...SMOOTH_SPRING }}
                     className="absolute inset-0 rounded-full bg-[#1B2021]"
                   />
                 )}
@@ -586,9 +577,9 @@ export function StickyPillars() {
               <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#F2E7EA]">
                 <motion.div
                   style={
-                    shouldReduceMotion ? undefined : { height: progressHeight }
+                    shouldReduceMotion ? undefined : { scaleY: scrollYProgress }
                   }
-                  className="w-full bg-[#89023E] origin-top"
+                  className="h-full w-full bg-[#89023E] origin-top"
                 />
               </div>
 
@@ -611,8 +602,7 @@ export function StickyPillars() {
                           layoutId="activePillarRail"
                           transition={{
                             type: "spring",
-                            stiffness: 320,
-                            damping: 30,
+                            ...SMOOTH_SPRING,
                           }}
                           className="absolute inset-0 rounded-xl bg-[#FFF0F2]"
                         />
@@ -624,6 +614,10 @@ export function StickyPillars() {
                         {isActive && (
                           <motion.span
                             layoutId="activePillarDot"
+                            transition={{
+                              type: "spring",
+                              ...SMOOTH_SPRING,
+                            }}
                             className="size-2 rounded-full bg-[#89023E]"
                           />
                         )}
@@ -643,10 +637,10 @@ export function StickyPillars() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activePillar.id}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: SMOOTH_EASE }}
                     className="space-y-2 text-xs"
                   >
                     {activePillar.guarantees.map((item) => (

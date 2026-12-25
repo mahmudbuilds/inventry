@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRightIcon, PlusIcon } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -62,15 +62,15 @@ export function FaqSection() {
             </p>
             <Link
               href="/signup"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#1B2021] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#89023E] group"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#1B2021] px-5 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#89023E] group"
             >
               <span>Create Free Account</span>
-              <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-1" />
+              <ArrowRightIcon className="size-3.5 transition-transform duration-150 group-hover:translate-x-1" />
             </Link>
           </ScrollReveal>
         </div>
 
-        {/* Clean Hairline Accordion List */}
+        {/* Clean Hairline Accordion List (CSS Grid 0fr -> 1fr for jank-free expansion) */}
         <div className="lg:col-span-7 border-t border-[#DFCFD4] divide-y divide-[#DFCFD4]">
           {FAQS.map((faq, idx) => {
             const isOpen = openIndex === idx;
@@ -78,12 +78,12 @@ export function FaqSection() {
             return (
               <motion.div
                 key={faq.q}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: 0.15 }}
                 transition={{
-                  duration: 0.45,
-                  delay: idx * 0.05,
+                  duration: 0.32,
+                  delay: idx * 0.03,
                   ease: SMOOTH_EASE,
                 }}
               >
@@ -94,40 +94,35 @@ export function FaqSection() {
                   aria-controls={panelId}
                   className="w-full text-left py-5 sm:py-6 flex items-center justify-between gap-4 group cursor-pointer"
                 >
-                  <span className="font-heading text-base sm:text-lg font-semibold text-[#1B2021] group-hover:text-[#89023E] transition-colors">
+                  <span className="font-heading text-base sm:text-lg font-semibold text-[#1B2021] group-hover:text-[#89023E] transition-colors duration-150">
                     {faq.q}
                   </span>
-                  <motion.span
-                    animate={{ rotate: isOpen ? 45 : 0 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                    className={`size-8 rounded-full border flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                  <span
+                    className={`size-8 rounded-full border flex items-center justify-center shrink-0 transition-[transform,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       isOpen
-                        ? "border-[#89023E] bg-[#89023E] text-white"
-                        : "border-[#DFCFD4] bg-white text-[#1B2021] group-hover:border-[#1B2021]"
+                        ? "rotate-45 border-[#89023E] bg-[#89023E] text-white"
+                        : "rotate-0 border-[#DFCFD4] bg-white text-[#1B2021] group-hover:border-[#1B2021]"
                     }`}
                   >
                     <PlusIcon className="size-4" />
-                  </motion.span>
+                  </span>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      id={panelId}
-                      initial={
-                        shouldReduceMotion ? false : { opacity: 0, height: 0 }
-                      }
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.28, ease: SMOOTH_EASE }}
-                      className="overflow-hidden"
-                    >
-                      <p className="pb-6 pr-8 text-sm sm:text-base text-[#4B505E] leading-relaxed">
-                        {faq.a}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div
+                  id={panelId}
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity] duration-220 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="pb-6 pr-8 text-sm sm:text-base text-[#4B505E] leading-relaxed">
+                      {faq.a}
+                    </p>
+                  </div>
+                </div>
               </motion.div>
             );
           })}

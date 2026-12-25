@@ -20,7 +20,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
 import logo from "@/assets/logo.png";
-import { SMOOTH_EASE } from "@/components/landing/motion-primitives";
+import {
+  SMOOTH_EASE,
+  SMOOTH_SPRING,
+} from "@/components/landing/motion-primitives";
 
 type DemoTab = "overview" | "products" | "low-stock" | "activity";
 type ChartRange = "7d" | "30d";
@@ -289,7 +292,7 @@ export function HeroDashboardDemo() {
                 {active && (
                   <motion.span
                     layoutId="heroDemoMobileTab"
-                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    transition={{ type: "spring", ...SMOOTH_SPRING }}
                     className="absolute inset-0 rounded-full bg-[#89023E]"
                   />
                 )}
@@ -331,7 +334,7 @@ export function HeroDashboardDemo() {
               type="button"
               onClick={() => setQuickLogOpen((prev) => !prev)}
               aria-expanded={quickLogOpen}
-              className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#1B2021] px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#89023E] cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#1B2021] px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-[#89023E] cursor-pointer"
             >
               <PlusIcon className="size-3.5" />
               <span>{quickLogOpen ? "Close Quick Log" : "Log Stock"}</span>
@@ -349,7 +352,7 @@ export function HeroDashboardDemo() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`relative w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                    className={`relative w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                       active
                         ? "text-[#89023E] font-semibold"
                         : "text-[#4B505E] hover:bg-white/60 hover:text-[#1B2021]"
@@ -360,8 +363,7 @@ export function HeroDashboardDemo() {
                         layoutId="heroDemoSidebarPill"
                         transition={{
                           type: "spring",
-                          stiffness: 350,
-                          damping: 30,
+                          ...SMOOTH_SPRING,
                         }}
                         className="absolute inset-0 rounded-xl bg-[#FFF0F2] border border-[#F3C6D4]/70"
                       />
@@ -572,10 +574,10 @@ export function HeroDashboardDemo() {
             {activeTab === "overview" && (
               <motion.div
                 key="overview"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.15, ease: SMOOTH_EASE }}
                 className="space-y-4"
               >
                 {/* 4 KPI Mini Cards */}
@@ -770,7 +772,7 @@ export function HeroDashboardDemo() {
                         d={flow.inArea}
                         fill="url(#heroDemoIn)"
                         animate={{ d: flow.inArea }}
-                        transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                        transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                       />
                       <motion.path
                         d={flow.inPath}
@@ -779,13 +781,13 @@ export function HeroDashboardDemo() {
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         animate={{ d: flow.inPath }}
-                        transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                        transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                       />
                       <motion.path
                         d={flow.outArea}
                         fill="url(#heroDemoOut)"
                         animate={{ d: flow.outArea }}
-                        transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                        transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                       />
                       <motion.path
                         d={flow.outPath}
@@ -794,7 +796,7 @@ export function HeroDashboardDemo() {
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         animate={{ d: flow.outPath }}
-                        transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                        transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                       />
                     </svg>
                   </div>
@@ -864,10 +866,10 @@ export function HeroDashboardDemo() {
             {activeTab === "products" && (
               <motion.div
                 key="products"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.15, ease: SMOOTH_EASE }}
                 className="rounded-2xl border border-[#EDE1E4] bg-white overflow-hidden"
               >
                 <div className="grid grid-cols-12 gap-2 px-4 py-2.5 bg-[#FAF3F5] border-b border-[#EDE1E4] text-xs font-semibold text-[#686D7A]">
@@ -942,10 +944,10 @@ export function HeroDashboardDemo() {
             {activeTab === "low-stock" && (
               <motion.div
                 key="low-stock"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.15, ease: SMOOTH_EASE }}
                 className="rounded-2xl border border-[#EDE1E4] bg-white overflow-hidden"
               >
                 {lowStockItems.length === 0 ? (
@@ -1014,10 +1016,10 @@ export function HeroDashboardDemo() {
             {activeTab === "activity" && (
               <motion.div
                 key="activity"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.15, ease: SMOOTH_EASE }}
                 className="rounded-2xl border border-[#EDE1E4] bg-white overflow-hidden"
               >
                 <div className="px-4 py-2.5 bg-[#FAF3F5] border-b border-[#EDE1E4] flex items-center justify-between text-xs font-semibold text-[#686D7A]">

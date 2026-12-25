@@ -7,12 +7,12 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
 } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/logo.png";
+import { SMOOTH_EASE, SMOOTH_SPRING } from "./motion-primitives";
 
 interface MinimalNavbarProps {
   user: {
@@ -36,26 +36,30 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
     "top",
   );
   const [activeSection, setActiveSection] = useState<string>("");
+  const heroBottomRef = useRef(680);
   const shouldReduceMotion = useReducedMotion();
   const { scrollY, scrollYProgress } = useScroll();
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
+  useEffect(() => {
+    const heroEl = document.getElementById("hero-section");
+    if (!heroEl) return;
+    const measure = () => {
+      heroBottomRef.current = Math.max(240, heroEl.offsetHeight - 72);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(heroEl);
+    return () => ro.disconnect();
+  }, []);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    const heroEl = document.getElementById("hero-section");
-    const heroBottom = heroEl ? heroEl.offsetHeight - 72 : 680;
-
-    if (latest <= 24) {
-      setSurface("top");
-    } else if (latest < heroBottom) {
-      setSurface("hero-scrolled");
-    } else {
-      setSurface("light");
-    }
+    const nextSurface: "top" | "hero-scrolled" | "light" =
+      latest <= 24
+        ? "top"
+        : latest < heroBottomRef.current
+          ? "hero-scrolled"
+          : "light";
+    setSurface((prev) => (prev === nextSurface ? prev : nextSurface));
   });
 
   useEffect(() => {
@@ -67,56 +71,64 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
   }, []);
 
   useEffect(() => {
-    const updateActiveSection = () => {
-      const offset = 180;
-      let current = "";
-      for (const link of NAV_LINKS) {
-        const el = document.getElementById(link.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= offset && rect.bottom > offset) {
-          current = link.id;
-          break;
-        }
-      }
-      setActiveSection(current);
-    };
+    const elements = NAV_LINKS.map((link) =>
+      document.getElementById(link.id),
+    ).filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
 
-    updateActiveSection();
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
-    return () => window.removeEventListener("scroll", updateActiveSection);
+    const visibleIds = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleIds.add(entry.target.id);
+          } else {
+            visibleIds.delete(entry.target.id);
+          }
+        }
+        const active =
+          NAV_LINKS.find((link) => visibleIds.has(link.id))?.id ?? "";
+        setActiveSection((prev) => (prev === active ? prev : active));
+      },
+      { rootMargin: "-180px 0px -55% 0px", threshold: 0 },
+    );
+
+    for (const el of elements) {
+      observer.observe(el);
+    }
+    return () => observer.disconnect();
   }, []);
 
   const isLight = surface === "light";
   const isFloating = surface !== "top";
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none px-3 sm:px-6 transition-all duration-300">
-      {/* Subtle scroll reading progress hairline across viewport top */}
+    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none px-3 sm:px-6 pt-3">
+      {/* Direct scroll-linked reading progress hairline across viewport top */}
       {!shouldReduceMotion && (
         <motion.div
-          style={{ scaleX: smoothProgress }}
+          style={{ scaleX: scrollYProgress }}
           className="fixed top-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-[#89023E] via-[#EA638C] to-[#FFD9DA] z-50"
         />
       )}
 
       <div
-        className={`pointer-events-auto mx-auto transition-all duration-300 ${
+        className={`pointer-events-auto mx-auto max-w-6xl rounded-2xl border px-4 sm:px-5 py-2.5 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isFloating
             ? isLight
-              ? "mt-3 max-w-6xl rounded-2xl bg-[#FDF9FA]/90 backdrop-blur-xl border border-[#EDE1E4] shadow-[0_12px_36px_-16px_rgba(27,32,33,0.16)] px-4 sm:px-5 py-2.5"
-              : "mt-3 max-w-6xl rounded-2xl bg-[#1B2021]/82 backdrop-blur-xl border border-white/12 shadow-[0_16px_44px_-16px_rgba(0,0,0,0.45)] px-4 sm:px-5 py-2.5"
-            : "max-w-7xl px-1 sm:px-2 py-4 sm:py-5"
+              ? "bg-[#FDF9FA]/92 backdrop-blur-md border-[#EDE1E4] shadow-[0_12px_32px_-16px_rgba(27,32,33,0.16)]"
+              : "bg-[#1B2021]/88 backdrop-blur-md border-white/12 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.45)]"
+            : "bg-transparent border-transparent shadow-none"
         }`}
       >
         <div className="flex items-center justify-between gap-4">
           {/* Brand lockup */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <div
-              className={`flex size-9 items-center justify-center rounded-xl border p-1.5 transition-all duration-200 group-hover:scale-105 ${
+              className={`flex size-9 items-center justify-center rounded-xl border p-1.5 transition-[transform,background-color,border-color] duration-150 group-hover:scale-105 ${
                 isLight
                   ? "bg-white border-[#EDE1E4] shadow-2xs"
-                  : "bg-white/10 border-white/15 backdrop-blur-md"
+                  : "bg-white/12 border-white/15"
               }`}
             >
               <Image
@@ -128,7 +140,7 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
               />
             </div>
             <span
-              className={`font-heading text-lg font-bold tracking-tight transition-colors ${
+              className={`font-heading text-lg font-bold tracking-tight transition-colors duration-150 ${
                 isLight ? "text-[#1B2021]" : "text-white"
               }`}
             >
@@ -147,7 +159,7 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
                 <a
                   key={item.href}
                   href={item.href}
-                  className={`relative rounded-full px-3.5 py-1.5 transition-colors ${
+                  className={`relative rounded-full px-3.5 py-1.5 transition-colors duration-150 ${
                     isLight
                       ? isActive
                         ? "text-[#89023E] font-semibold"
@@ -160,8 +172,7 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
                       layoutId="navActivePill"
                       transition={{
                         type: "spring",
-                        stiffness: 360,
-                        damping: 32,
+                        ...SMOOTH_SPRING,
                       }}
                       className="absolute inset-0 rounded-full bg-[#FFF0F2] border border-[#F3C6D4]/70"
                     />
@@ -257,14 +268,14 @@ export function MinimalNavbar({ user }: MinimalNavbarProps) {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            initial={{ opacity: 0, y: -6, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className={`pointer-events-auto lg:hidden mt-2.5 mx-auto max-w-6xl rounded-2xl border p-5 shadow-2xl backdrop-blur-2xl ${
+            exit={{ opacity: 0, y: -6, scale: 0.985 }}
+            transition={{ duration: 0.16, ease: SMOOTH_EASE }}
+            className={`pointer-events-auto lg:hidden mt-2.5 mx-auto max-w-6xl rounded-2xl border p-5 shadow-2xl backdrop-blur-md ${
               isLight
-                ? "border-[#EDE1E4] bg-white/98 text-[#1B2021]"
-                : "border-white/15 bg-[#1B2021]/96 text-white"
+                ? "border-[#EDE1E4] bg-white/96 text-[#1B2021]"
+                : "border-white/15 bg-[#1B2021]/95 text-white"
             }`}
           >
             <nav className="grid grid-cols-2 gap-1.5" aria-label="Mobile">

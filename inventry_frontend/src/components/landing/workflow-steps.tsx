@@ -7,7 +7,7 @@ import {
   RefreshCwIcon,
   TrendingUpIcon,
 } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { motion, useReducedMotion, useScroll } from "motion/react";
 import Link from "next/link";
 import { useRef } from "react";
 import {
@@ -72,12 +72,6 @@ export function WorkflowSteps() {
     offset: ["start 82%", "end 45%"],
   });
 
-  const smoothScale = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
   return (
     <section
       id="workflow"
@@ -99,7 +93,9 @@ export function WorkflowSteps() {
           <div className="hidden lg:block mb-6 px-12">
             <div className="relative h-1 rounded-full bg-[#EDE1E4] overflow-hidden">
               <motion.div
-                style={shouldReduceMotion ? undefined : { scaleX: smoothScale }}
+                style={
+                  shouldReduceMotion ? undefined : { scaleX: scrollYProgress }
+                }
                 className="absolute inset-0 origin-left bg-gradient-to-r from-[#89023E] via-[#EA638C] to-[#89023E] rounded-full"
               />
             </div>
@@ -109,27 +105,15 @@ export function WorkflowSteps() {
             {STEPS.map((step, idx) => (
               <motion.div
                 key={step.step}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.18 }}
+                viewport={{ once: true, amount: 0.12 }}
                 transition={{
-                  duration: 0.55,
-                  delay: idx * 0.08,
+                  duration: 0.36,
+                  delay: idx * 0.05,
                   ease: SMOOTH_EASE,
                 }}
-                whileHover={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                        y: -4,
-                        transition: {
-                          type: "spring",
-                          stiffness: 320,
-                          damping: 26,
-                        },
-                      }
-                }
-                className="rounded-2xl sm:rounded-3xl border border-[#EDE1E4] bg-white p-6 sm:p-8 flex flex-col justify-between transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgba(137,2,62,0.18)]"
+                className="rounded-2xl sm:rounded-3xl border border-[#EDE1E4] bg-white p-6 sm:p-8 flex flex-col justify-between transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#89023E]/25 hover:shadow-[0_18px_40px_-24px_rgba(137,2,62,0.18)]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#F2E7EA]">

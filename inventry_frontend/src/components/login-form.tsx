@@ -113,7 +113,7 @@ export function LoginForm({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. johndoe"
-                className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-[#89023E] focus:ring-3 focus:ring-[#89023E]/10"
+                className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-[background-color,border-color,box-shadow] duration-150 focus:outline-none focus:border-[#89023E] focus:ring-3 focus:ring-[#89023E]/10"
               />
             </div>
           </div>
@@ -139,7 +139,7 @@ export function LoginForm({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-10 pr-10 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:outline-none focus:border-[#89023E] focus:ring-3 focus:ring-[#89023E]/10"
+                className="w-full pl-10 pr-10 py-2.5 bg-zinc-50/50 hover:bg-zinc-50 focus:bg-white border border-zinc-200 rounded-xl text-sm text-zinc-900 placeholder:text-zinc-400 transition-[background-color,border-color,box-shadow] duration-150 focus:outline-none focus:border-[#89023E] focus:ring-3 focus:ring-[#89023E]/10"
               />
               <button
                 type="button"

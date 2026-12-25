@@ -182,8 +182,8 @@ export function NetworkShowcase() {
                         layoutId="analyticsRangePill"
                         transition={{
                           type: "spring",
-                          stiffness: 380,
-                          damping: 30,
+                          stiffness: 440,
+                          damping: 34,
                         }}
                         className="absolute inset-0 rounded-full bg-[#1B2021] shadow-2xs"
                       />
@@ -249,7 +249,7 @@ export function NetworkShowcase() {
                 </div>
               </div>
 
-              {/* Interactive Bar Chart — Touch-Safe Widths with Smooth Horizontal Scroll on Mobile */}
+              {/* Interactive Bar Chart — GPU-composited scaleY bars */}
               <div ref={chartRef} className="overflow-x-auto pb-1 -mx-1 px-1">
                 <div
                   className="h-44 sm:h-52 flex items-end justify-between gap-2 sm:gap-2.5 pt-4 border-b border-[#EDE1E4]"
@@ -274,35 +274,35 @@ export function NetworkShowcase() {
                         onFocus={() => setActiveBarIdx(i)}
                         onClick={() => setActiveBarIdx(i)}
                         aria-label={`${bar.label}: ${bar.in} units in, ${bar.out} units out`}
-                        className={`flex-1 min-w-[36px] flex items-end justify-center gap-1 h-full rounded-t-md px-0.5 transition-opacity cursor-pointer ${
+                        className={`flex-1 min-w-[36px] flex items-end justify-center gap-1 h-full rounded-t-md px-0.5 transition-opacity duration-150 cursor-pointer ${
                           isSelected
                             ? "opacity-100"
                             : "opacity-70 hover:opacity-100"
                         }`}
                       >
                         <motion.div
-                          initial={shouldReduceMotion ? false : { height: 0 }}
-                          animate={{ height: showHeight ? inPct : 0 }}
+                          initial={shouldReduceMotion ? false : { scaleY: 0 }}
+                          animate={{ scaleY: showHeight ? 1 : 0 }}
                           transition={{
-                            type: "spring",
-                            stiffness: 180,
-                            damping: 22,
-                            delay: i * 0.02,
+                            duration: 0.38,
+                            delay: i * 0.012,
+                            ease: SMOOTH_EASE,
                           }}
-                          className={`w-full rounded-t-sm transition-colors ${
+                          style={{ height: inPct }}
+                          className={`w-full origin-bottom rounded-t-sm transition-colors duration-150 ${
                             isSelected ? "bg-[#0D9468]" : "bg-[#0D9468]/65"
                           }`}
                         />
                         <motion.div
-                          initial={shouldReduceMotion ? false : { height: 0 }}
-                          animate={{ height: showHeight ? outPct : 0 }}
+                          initial={shouldReduceMotion ? false : { scaleY: 0 }}
+                          animate={{ scaleY: showHeight ? 1 : 0 }}
                           transition={{
-                            type: "spring",
-                            stiffness: 180,
-                            damping: 22,
-                            delay: i * 0.02 + 0.03,
+                            duration: 0.38,
+                            delay: i * 0.012 + 0.02,
+                            ease: SMOOTH_EASE,
                           }}
-                          className={`w-full rounded-t-sm transition-colors ${
+                          style={{ height: outPct }}
+                          className={`w-full origin-bottom rounded-t-sm transition-colors duration-150 ${
                             isSelected ? "bg-[#89023E]" : "bg-[#89023E]/55"
                           }`}
                         />
@@ -324,15 +324,15 @@ export function NetworkShowcase() {
               {ANALYTICS_MODULES.map((mod, idx) => (
                 <motion.div
                   key={mod.id}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  viewport={{ once: true, amount: 0.15 }}
                   transition={{
-                    duration: 0.5,
-                    delay: idx * 0.07,
+                    duration: 0.32,
+                    delay: idx * 0.04,
                     ease: SMOOTH_EASE,
                   }}
-                  className="p-6 sm:p-7 flex flex-col gap-3 sm:odd:border-r sm:border-b lg:border-b-0 border-[#EDE1E4] last:border-b-0 hover:bg-white/60 transition-colors"
+                  className="p-6 sm:p-7 flex flex-col gap-3 sm:odd:border-r sm:border-b lg:border-b-0 border-[#EDE1E4] last:border-b-0 hover:bg-white/60 transition-colors duration-150"
                 >
                   <div className="size-10 rounded-xl bg-white border border-[#EDE1E4] flex items-center justify-center text-[#89023E]">
                     <mod.icon className="size-4.5" />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { MotionProvider } from "@/components/motion-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
@@ -31,13 +32,13 @@ export default function RootLayout({
     <html
       lang="en"
       className={cn(
-        "h-full scroll-smooth antialiased font-sans",
+        "h-full motion-safe:scroll-smooth antialiased font-sans",
         geistSans.variable,
         geistMono.variable,
       )}
     >
       <body className="min-h-full bg-background text-foreground antialiased selection:bg-[#89023E] selection:text-white">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         <Toaster position="top-right" richColors />
       </body>
     </html>

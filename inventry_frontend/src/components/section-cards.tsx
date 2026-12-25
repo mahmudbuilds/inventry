@@ -41,19 +41,13 @@ export function SectionCards({
   const isUnitsUp = units_added_change_pct >= 0;
 
   const cardMotion = (index: number) => ({
-    initial: shouldReduceMotion ? false : { opacity: 0, y: 14 },
+    initial: shouldReduceMotion ? false : { opacity: 0, y: 8 },
     animate: { opacity: 1, y: 0 },
     transition: {
-      duration: 0.42,
-      delay: index * 0.055,
+      duration: 0.22,
+      delay: index * 0.025,
       ease: SMOOTH_EASE,
     },
-    whileHover: shouldReduceMotion
-      ? undefined
-      : {
-          y: -3,
-          transition: { type: "spring" as const, stiffness: 360, damping: 28 },
-        },
   });
 
   return (
@@ -62,7 +56,7 @@ export function SectionCards({
       <motion.div {...cardMotion(0)} className="h-full">
         <Link
           href="/products"
-          className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/90 bg-card p-5 sm:p-6 shadow-[0_8px_28px_-18px_rgba(27,32,33,0.12)] transition-all duration-200 hover:border-[#89023E]/40 hover:shadow-[0_16px_36px_-18px_rgba(137,2,62,0.18)]"
+          className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/90 bg-card p-5 sm:p-6 shadow-[0_8px_28px_-18px_rgba(27,32,33,0.12)] transition-[transform,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#89023E]/40 hover:shadow-[0_16px_36px_-18px_rgba(137,2,62,0.18)]"
         >
           <span
             aria-hidden="true"
@@ -106,7 +100,7 @@ export function SectionCards({
               <span className="text-muted-foreground truncate">
                 {products_new_this_month} added this month
               </span>
-              <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#89023E] shrink-0" />
+              <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#89023E] shrink-0" />
             </div>
           </div>
         </Link>
@@ -116,7 +110,7 @@ export function SectionCards({
       <motion.div {...cardMotion(1)} className="h-full">
         <Link
           href="/movements"
-          className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/90 bg-card p-5 sm:p-6 shadow-[0_8px_28px_-18px_rgba(27,32,33,0.12)] transition-all duration-200 hover:border-[#0D9468]/45 hover:shadow-[0_16px_36px_-18px_rgba(13,148,104,0.16)]"
+          className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/90 bg-card p-5 sm:p-6 shadow-[0_8px_28px_-18px_rgba(27,32,33,0.12)] transition-[transform,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#0D9468]/45 hover:shadow-[0_16px_36px_-18px_rgba(13,148,104,0.16)]"
         >
           <span
             aria-hidden="true"
@@ -160,7 +154,7 @@ export function SectionCards({
               <span className="text-muted-foreground truncate">
                 {units_added_this_month.toLocaleString()} received this month
               </span>
-              <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0D9468] shrink-0" />
+              <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0D9468] shrink-0" />
             </div>
           </div>
         </Link>
@@ -170,7 +164,7 @@ export function SectionCards({
       <motion.div {...cardMotion(2)} className="h-full">
         <Link
           href="/analytics/low-stock"
-          className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-card p-5 sm:p-6 shadow-[0_8px_28px_-18px_rgba(27,32,33,0.12)] transition-all duration-200 hover:shadow-[0_16px_36px_-18px_rgba(27,32,33,0.16)] ${
+          className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-card p-5 sm:p-6 shadow-[0_8px_28px_-18px_rgba(27,32,33,0.12)] transition-[transform,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-18px_rgba(27,32,33,0.16)] ${
             low_stock_count > 0
               ? "border-amber-300/90 hover:border-amber-400 dark:border-amber-700/60"
               : "border-border/90 hover:border-[#0D9468]/40"
@@ -225,7 +219,7 @@ export function SectionCards({
                   ? `${low_stock_count} ${low_stock_count === 1 ? "item" : "items"} at or below reorder level`
                   : "All items above reorder level"}
               </span>
-              <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#89023E] shrink-0" />
+              <ArrowUpRightIcon className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#89023E] shrink-0" />
             </div>
           </div>
         </Link>
@@ -235,11 +229,11 @@ export function SectionCards({
       <motion.div {...cardMotion(3)} className="h-full">
         <Link
           href="/analytics/stock-turnover"
-          className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#30343F] bg-[#1B2021] p-5 sm:p-6 text-white shadow-[0_14px_34px_-18px_rgba(27,32,33,0.45)] transition-all duration-200 hover:border-[#EA638C]/50 hover:shadow-[0_18px_40px_-16px_rgba(137,2,62,0.35)]"
+          className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#30343F] bg-[#1B2021] p-5 sm:p-6 text-white shadow-[0_14px_34px_-18px_rgba(27,32,33,0.45)] transition-[transform,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#EA638C]/50 hover:shadow-[0_18px_40px_-16px_rgba(137,2,62,0.35)]"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-[#89023E]/30 blur-2xl transition-opacity group-hover:opacity-100"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_95%_5%,rgba(137,2,62,0.38),transparent_70%)] opacity-85 transition-opacity duration-150 group-hover:opacity-100"
           />
           <div className="relative z-10 flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">

@@ -110,9 +110,9 @@ export function ChartAreaInteractive({
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: 0.14, ease: SMOOTH_EASE }}
+      transition={{ duration: 0.24, delay: 0.04, ease: SMOOTH_EASE }}
     >
       <Card className="@container/card rounded-2xl sm:rounded-3xl border border-border/90 bg-card shadow-[0_12px_36px_-24px_rgba(27,32,33,0.14)] ring-0 overflow-hidden">
         <CardHeader className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-start sm:justify-between">
@@ -285,6 +285,9 @@ export function ChartAreaInteractive({
                   stroke="var(--color-stock_in)"
                   strokeWidth={2.25}
                   name="Stock In"
+                  isAnimationActive={!shouldReduceMotion}
+                  animationDuration={380}
+                  animationEasing="ease-out"
                 />
                 <Area
                   dataKey="stock_out"
@@ -293,6 +296,9 @@ export function ChartAreaInteractive({
                   stroke="var(--color-stock_out)"
                   strokeWidth={2.25}
                   name="Stock Out"
+                  isAnimationActive={!shouldReduceMotion}
+                  animationDuration={380}
+                  animationEasing="ease-out"
                 />
               </AreaChart>
             </ChartContainer>

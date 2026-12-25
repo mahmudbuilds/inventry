@@ -5,7 +5,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import Link from "next/link";
@@ -23,18 +22,10 @@ export function MinimalHero() {
     offset: ["start start", "end start"],
   });
 
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
-  // Layered scroll-driven depth transforms
-  const yHeading = useTransform(smoothScroll, [0, 1], [0, 64]);
-  const opacityHeading = useTransform(smoothScroll, [0, 0.55], [1, 0.25]);
-  const yVisual = useTransform(smoothScroll, [0, 1], [0, -32]);
-  const scaleVisual = useTransform(smoothScroll, [0, 0.75], [0.98, 1.01]);
-  const rotateXVisual = useTransform(smoothScroll, [0, 0.45], [4, 0]);
+  // Direct GPU-composited scroll drift (no spring drag or 3D perspective repaints)
+  const yHeading = useTransform(scrollYProgress, [0, 1], [0, 42]);
+  const opacityHeading = useTransform(scrollYProgress, [0, 0.55], [1, 0.35]);
+  const yVisual = useTransform(scrollYProgress, [0, 1], [0, -18]);
 
   return (
     <section
@@ -53,7 +44,7 @@ export function MinimalHero() {
               ? undefined
               : { y: yHeading, opacity: opacityHeading }
           }
-          className="max-w-4xl mx-auto text-center will-change-transform"
+          className="max-w-4xl mx-auto text-center"
         >
           <h1 className="font-heading text-4xl sm:text-6xl lg:text-[4.75rem] font-semibold tracking-[-0.035em] leading-[1.04] text-white">
             <span className="block overflow-hidden pb-1">
@@ -61,7 +52,7 @@ export function MinimalHero() {
                 className="block"
                 initial={shouldReduceMotion ? false : { y: "100%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
-                transition={{ duration: 0.75, ease: SMOOTH_EASE }}
+                transition={{ duration: 0.48, ease: SMOOTH_EASE }}
               >
                 Never run out of stock.
               </motion.span>
@@ -71,7 +62,7 @@ export function MinimalHero() {
                 className="block text-[#FFD9DA] mt-0.5 sm:mt-1"
                 initial={shouldReduceMotion ? false : { y: "100%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
-                transition={{ duration: 0.75, delay: 0.1, ease: SMOOTH_EASE }}
+                transition={{ duration: 0.48, delay: 0.06, ease: SMOOTH_EASE }}
               >
                 Never oversell.
               </motion.span>
@@ -79,11 +70,11 @@ export function MinimalHero() {
           </h1>
 
           <motion.p
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.65,
-              delay: 0.18,
+              duration: 0.42,
+              delay: 0.12,
               ease: SMOOTH_EASE,
             }}
             className="mt-6 text-base sm:text-lg lg:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed"
@@ -95,47 +86,35 @@ export function MinimalHero() {
 
           {/* Primary & Secondary CTAs */}
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.65,
-              delay: 0.28,
+              duration: 0.42,
+              delay: 0.18,
               ease: SMOOTH_EASE,
             }}
             className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto"
           >
-            <motion.div
-              whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-              className="flex"
+            <Link
+              href="/signup"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_12px_32px_-8px_rgba(137,2,62,0.45)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-[#FFD9DA] active:scale-[0.98]"
             >
-              <Link
-                href="/signup"
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#1B2021] shadow-[0_12px_32px_-8px_rgba(137,2,62,0.45)] transition hover:bg-[#FFD9DA]"
-              >
-                <span>Create Free Account</span>
-                <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </motion.div>
-            <motion.div
-              whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-              className="flex"
+              <span>Create Free Account</span>
+              <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-1" />
+            </Link>
+            <a
+              href="#hero-demo"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/82 px-6 py-3.5 text-sm font-medium text-white transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-white/14 hover:border-white/40 active:scale-[0.98]"
             >
-              <a
-                href="#hero-demo"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#1B2021]/65 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/14 hover:border-white/40"
-              >
-                <span>Try Live Demo</span>
-              </a>
-            </motion.div>
+              <span>Try Live Demo</span>
+            </a>
           </motion.div>
 
           {/* Clear, Honest Reassurance Line */}
           <motion.p
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.36, ease: SMOOTH_EASE }}
+            transition={{ duration: 0.38, delay: 0.22, ease: SMOOTH_EASE }}
             className="mt-5 text-xs sm:text-sm text-slate-300"
           >
             Free to start &middot; No credit card required &middot; Private
@@ -143,30 +122,20 @@ export function MinimalHero() {
           </motion.p>
         </motion.div>
 
-        {/* Scroll-Driven 3D Perspective Showcase Frame */}
+        {/* Crisp Scroll-Linked Showcase Frame (no 3D perspective blur or redundant backdrop-blur over WebGL) */}
         <div
           id="hero-demo"
-          className="scroll-mt-28 mt-12 sm:mt-16 max-w-5xl mx-auto [perspective:1400px]"
+          className="scroll-mt-28 mt-12 sm:mt-16 max-w-5xl mx-auto"
         >
           <motion.div
             initial={
-              shouldReduceMotion ? false : { opacity: 0, y: 36, scale: 0.96 }
+              shouldReduceMotion ? false : { opacity: 0, y: 20, scale: 0.985 }
             }
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.85, delay: 0.28, ease: SMOOTH_EASE }}
-            style={
-              shouldReduceMotion
-                ? undefined
-                : {
-                    y: yVisual,
-                    scale: scaleVisual,
-                    rotateX: rotateXVisual,
-                    transformOrigin: "50% 0%",
-                  }
-            }
-            className="will-change-transform"
+            transition={{ duration: 0.5, delay: 0.16, ease: SMOOTH_EASE }}
+            style={shouldReduceMotion ? undefined : { y: yVisual }}
           >
-            <div className="rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-[#23272F]/90 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+            <div className="rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-[#1E2229] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.75)]">
               {/* Frame Top Bar */}
               <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/10 bg-white/[0.03] text-xs">
                 <div className="flex items-center gap-2 min-w-0">

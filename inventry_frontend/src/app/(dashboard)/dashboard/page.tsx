@@ -86,10 +86,10 @@ export default async function DashboardPage() {
 
             <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="space-y-2.5 max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium backdrop-blur-md">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#1B2021]/75 px-3 py-1 text-[11px] font-medium">
                   {hasLowStock ? (
                     <>
-                      <span className="size-1.5 rounded-full bg-amber-400 animate-pulse" />
+                      <span className="size-1.5 rounded-full bg-amber-400" />
                       <span className="text-amber-200">
                         {stats.low_stock_count}{" "}
                         {stats.low_stock_count === 1
@@ -122,24 +122,24 @@ export default async function DashboardPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href="/products"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white hover:text-[#1B2021]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1B2021]/75 px-3.5 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-white hover:text-[#1B2021]"
                 >
                   <BoxesIcon className="size-3.5 text-[#FFD9DA] group-hover:text-[#89023E]" />
                   <span>Catalog</span>
                 </Link>
                 <Link
                   href="/movements"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white hover:text-[#1B2021]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1B2021]/75 px-3.5 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-white hover:text-[#1B2021]"
                 >
                   <ArrowLeftRightIcon className="size-3.5 text-emerald-400" />
                   <span>Movements</span>
                 </Link>
                 <Link
                   href="/analytics/low-stock"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium backdrop-blur-md transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors duration-150 ${
                     hasLowStock
-                      ? "border-amber-400/50 bg-amber-500/20 text-amber-100 hover:bg-amber-400 hover:text-[#1B2021]"
-                      : "border-white/15 bg-white/10 text-white hover:bg-white hover:text-[#1B2021]"
+                      ? "border-amber-400/50 bg-amber-500/25 text-amber-100 hover:bg-amber-400 hover:text-[#1B2021]"
+                      : "border-white/15 bg-[#1B2021]/75 text-white hover:bg-white hover:text-[#1B2021]"
                   }`}
                 >
                   <AlertTriangleIcon
@@ -154,7 +154,7 @@ export default async function DashboardPage() {
                 </Link>
                 <Link
                   href="/analytics/stock-turnover"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white hover:text-[#1B2021]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1B2021]/75 px-3.5 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-white hover:text-[#1B2021]"
                 >
                   <RefreshCwIcon className="size-3.5 text-[#EA638C]" />
                   <span>Turnover</span>

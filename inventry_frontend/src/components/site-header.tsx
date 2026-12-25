@@ -12,7 +12,7 @@ export function SiteHeader({ title }: { title: string }) {
   const { canManageInventory } = useUserRole();
 
   return (
-    <header className="sticky top-0 z-20 flex h-(--header-height) shrink-0 items-center border-b border-border/80 bg-background/85 backdrop-blur-xl transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
+    <header className="sticky top-0 z-20 flex h-(--header-height) shrink-0 items-center border-b border-border/80 bg-background/92 backdrop-blur-sm transition-[width,height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
       <div className="flex w-full items-center justify-between gap-2 px-4 lg:px-6">
         <div className="flex items-center gap-1.5 min-w-0">
           <SidebarTrigger className="-ml-1 hidden md:inline-flex" />

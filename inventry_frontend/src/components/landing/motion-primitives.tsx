@@ -4,17 +4,16 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import { type ReactNode, useRef } from "react";
 
-export const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
+export const SMOOTH_EASE = [0.16, 1, 0.3, 1] as const;
 
 export const SMOOTH_SPRING = {
-  stiffness: 110,
-  damping: 24,
-  mass: 0.7,
+  stiffness: 420,
+  damping: 34,
+  mass: 0.6,
 } as const;
 
 interface ScrollRevealProps {
@@ -28,7 +27,7 @@ export function ScrollReveal({
   children,
   className = "",
   delay = 0,
-  y = 22,
+  y = 14,
 }: ScrollRevealProps) {
   const shouldReduceMotion = useReducedMotion();
 
@@ -40,8 +39,8 @@ export function ScrollReveal({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.6, delay, ease: SMOOTH_EASE }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.38, delay, ease: SMOOTH_EASE }}
       className={className}
     >
       {children}
@@ -56,32 +55,24 @@ interface ScrollParallaxFrameProps {
 }
 
 /**
- * Smooth spring-interpolated scroll-driven lift and perspective settle
- * as a centerpiece showcase enters the viewport.
+ * Direct scroll-linked subtle lift and scale settle without spring lag
+ * or 3D perspective rasterization overhead.
  */
 export function ScrollParallaxFrame({
   children,
   className = "",
-  tilt = true,
 }: ScrollParallaxFrameProps) {
   const ref = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 92%", "start 32%"],
+    offset: ["start 92%", "start 36%"],
   });
 
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 95,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
-  const y = useTransform(smooth, [0, 1], [36, 0]);
-  const scale = useTransform(smooth, [0, 1], [0.955, 1]);
-  const opacity = useTransform(smooth, [0, 0.45], [0.55, 1]);
-  const rotateX = useTransform(smooth, [0, 1], [tilt ? 5 : 0, 0]);
+  const y = useTransform(scrollYProgress, [0, 1], [18, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.985, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.4], [0.85, 1]);
 
   if (shouldReduceMotion) {
     return (
@@ -92,11 +83,8 @@ export function ScrollParallaxFrame({
   }
 
   return (
-    <div ref={ref} className="will-change-transform [perspective:1200px]">
-      <motion.div
-        style={{ y, scale, opacity, rotateX, transformOrigin: "50% 0%" }}
-        className={className}
-      >
+    <div ref={ref}>
+      <motion.div style={{ y, scale, opacity }} className={className}>
         {children}
       </motion.div>
     </div>

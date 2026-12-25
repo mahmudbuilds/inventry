@@ -153,12 +153,12 @@ export function MovementSummaryClient({
 
             <div className="h-4 w-full overflow-hidden rounded-full bg-muted flex">
               <div
-                className="bg-emerald-500 transition-all duration-500"
+                className="bg-emerald-500 transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 style={{ width: `${inPct}%` }}
                 title={`Inbound: ${inPct.toFixed(1)}%`}
               />
               <div
-                className="bg-rose-500 transition-all duration-500"
+                className="bg-rose-500 transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 style={{ width: `${outPct}%` }}
                 title={`Outbound: ${outPct.toFixed(1)}%`}
               />
